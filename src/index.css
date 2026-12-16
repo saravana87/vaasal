@@ -981,6 +981,12 @@ a {
   color: var(--lime);
   background: var(--ink);
 }
+.foot .text-link {
+  text-decoration-color: var(--turmeric);
+}
+.foot .text-link:hover {
+  color: var(--ink);
+}
 .foot-bar {
   display: flex;
   justify-content: space-between;

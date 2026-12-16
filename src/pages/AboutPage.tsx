@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n'
+import { REPO_URL } from '../lib/links'
 
 export function AboutPage() {
   const { t } = useI18n()
@@ -15,8 +16,11 @@ export function AboutPage() {
       <p>{t('about.how3')}</p>
 
       <h2>{t('about.builtTitle')}</h2>
+      <p>{t('about.built')}</p>
       <p>
-        {t('about.built')} {t('about.openSource')}
+        <a className="text-link" href={REPO_URL}>
+          {t('about.openSource')}
+        </a>
       </p>
     </main>
   )

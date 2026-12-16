@@ -209,9 +209,10 @@ const en = {
   'about.builtTitle': 'Built with',
   'about.built':
     'React and TypeScript, hosted on AWS Amplify. The drawing runs in your browser. The gallery and its sign-in are kept by the Amplify backend.',
-  'about.openSource': 'The code is open source.',
+  'about.openSource': 'See the code on GitHub',
 
-  'footer.line': 'Made in Madurai. Open source.',
+  'footer.line': 'Made in Madurai.',
+  'footer.code': 'Code on GitHub',
   'notfound.title': 'Nothing at this address',
   'notfound.back': 'Go to the start',
 }
@@ -427,9 +428,10 @@ const ta: Record<Key, string> = {
   'about.builtTitle': 'உருவாக்கப் பயன்பட்டவை',
   'about.built':
     'React, TypeScript; AWS Amplify-ல் இயங்குகிறது. வரைதல் உங்கள் உலாவியிலேயே நடக்கிறது. தொகுப்பும் அதன் உள்நுழைவும் Amplify பின்தளத்தில் உள்ளன.',
-  'about.openSource': 'இதன் நிரல் திறந்த மூலம்.',
+  'about.openSource': 'நிரலை GitHub-ல் பாருங்கள்',
 
-  'footer.line': 'மதுரையில் உருவானது. திறந்த மூலம்.',
+  'footer.line': 'மதுரையில் உருவானது.',
+  'footer.code': 'GitHub-ல் நிரல்',
   'notfound.title': 'இந்த முகவரியில் எதுவும் இல்லை',
   'notfound.back': 'தொடக்கத்துக்குச் செல்',
 }

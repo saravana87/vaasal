@@ -29,6 +29,7 @@ describe('pages built ahead of time', () => {
     expect(html).toContain('About Vaasal')
     expect(html).toContain('Gift Siromoney')
     expect(html).toContain('The link is the kolam.')
+    expect(html).toContain('href="https://github.com/saravana87/vaasal"')
   })
 
   it('the gallery page lists the starter patterns as links', () => {

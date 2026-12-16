@@ -1,5 +1,6 @@
 import { Thoranam } from './components/Thoranam'
 import { I18nProvider, useI18n } from './i18n'
+import { REPO_URL } from './lib/links'
 import { SessionProvider } from './lib/session'
 import { AboutPage } from './pages/AboutPage'
 import { DrawPage } from './pages/DrawPage'
@@ -81,7 +82,12 @@ function Footer() {
     <footer className="foot">
       <div className="stripes" aria-hidden="true" />
       <div className="shell foot-bar">
-        <span>{t('footer.line')}</span>
+        <span>
+          {t('footer.line')}{' '}
+          <a className="text-link" href={REPO_URL}>
+            {t('footer.code')}
+          </a>
+        </span>
         <span>{t('brand.meaning')}</span>
       </div>
     </footer>

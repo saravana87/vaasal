@@ -25,3 +25,6 @@ dist-ssr
 
 .secrets/
 /amplify.local.json
+
+# Working drafts of the competition article and video script
+/submission/

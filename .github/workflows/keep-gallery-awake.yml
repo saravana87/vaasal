@@ -1,0 +1,40 @@
+name: Keep the gallery awake
+
+# The Amplify free plan pauses a backend that nobody has used for 7 days, and a
+# paused backend does not wake up by itself. Once a day this reads one row from
+# the gallery, the same request the gallery page makes, so that never happens.
+# The backend sleeps again five minutes later, so a day's wake uses about 0.04
+# of the 100 database hours the plan allows in a month.
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # 06:47 in India
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  read-one-row:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one row from the gallery
+        run: |
+          set -euo pipefail
+          site="https://vaasal.amplify.app"
+
+          # The backend's address and its publishable key are not secrets: the
+          # site's own script carries them to every visitor. Read them from
+          # there, so nothing has to be stored in this repository.
+          script=$(curl -fsS "$site/" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -n 1)
+          bundle=$(curl -fsS "$site$script")
+          api=$(grep -oE 'https://[a-z0-9.-]+\.backend\.amplify\.app' <<<"$bundle" | head -n 1)
+          key=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' <<<"$bundle" | head -n 1)
+          if [ -z "$api" ] || [ -z "$key" ]; then
+            echo "Could not find the backend's address in $site$script"
+            exit 1
+          fi
+
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "apikey: $key" "$api/rest/kolams?select=id&limit=1")
+          echo "The gallery answered $status"
+          test "$status" = "200"
