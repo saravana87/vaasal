@@ -1,0 +1,198 @@
+Amplify Gen 3 commands run for this project, with their output
+================================================================
+
+Date: 16 December 2026
+Run by: Claude Code, with the aws-amplify skill (installed through the Agent
+Toolkit for AWS, see agent-toolkit-install.txt) loaded and followed.
+
+The project folder's full path is written as <project> below. Nothing else in
+the output was changed. One-time notices the CLI printed around the JSON (its
+telemetry notice and a tip to install the skill) are left out.
+
+Steps 1 to 3 only write local files. Step 4 is the first deploy. The AWS
+account number is written as <account>.
+
+
+1. CLI version
+
+   > aws --version
+   aws-cli/2.44.1 Python/3.14.10 Windows/11 exe/AMD64
+
+
+2. Set the project up as an Amplify Gen 3 app with a backend
+
+   > aws amplifygen3 local init --type fullstack --app vaasal
+   {"ok": true, "data": {"app": "vaasal", "type": "fullstack", "config": "amplify.jsonc (created)", "path": "<project>", "client_sdk": "installed @aws-amplifygen3/backend-client-js, @aws-amplifygen3/auth-js, @aws-amplifygen3/postgrest-js, @aws-amplifygen3/db-js"}, "next_steps": ["Add SQL files to migrations/", "aws amplifygen3 local run", "aws amplifygen3 deploy"]}
+
+   It wrote amplify.jsonc, migrations/, .secrets/ (not committed) and
+   amplify.local.json (not committed), and added the four SDK packages to
+   package.json.
+
+
+3. Create the migration file for the gallery table
+
+   > aws amplifygen3 local migration create --description "create kolams gallery"
+   {"ok": true, "data": {"path": "<project>\\migrations\\20261216125448_create_kolams_gallery.sql", "filename": "20261216125448_create_kolams_gallery.sql"}, "next_steps": ["Edit migrations/20261216125448_create_kolams_gallery.sql with your SQL", "aws amplifygen3 local migration apply"]}
+
+
+4. First deploy, to the preview environment
+
+   > aws amplifygen3 app list --region ap-south-1
+   No apps found in this account and region.
+   Create one with 'aws amplifygen3 create'.
+
+   > aws amplifygen3 deploy --app vaasal --region ap-south-1
+   Deploying to App "vaasal"
+   -> App "vaasal" not found in account <account>; creating it...
+   -> Creating IAM roles for "vaasal"...
+   Waiting for IAM role to become available...
+   -> Uploading files
+   OK Files uploaded in 0.6s
+   IAM role still propagating; retrying in 2s (attempt 2/6)
+   IAM role still propagating; retrying in 3s (attempt 3/6)
+
+   DeploymentID 75gmacpp3w created in Environment preview!
+     Visit:    URL Pending
+     Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/vaasal/deployments/preview/75gmacpp3w
+   The deployment URL will be shown once the deployment completes.
+     -> Queued...
+     -> In progress...
+     OK Migrations applied in 21s (1 applied)
+     OK Built in 4.5s
+     OK Deployed in 1.6s
+     OK Deployment succeeded! (29s)
+
+   DeploymentID 75gmacpp3w created in Environment preview!
+     Visit:    https://preview-xolw--vaasal.amplify.app
+     Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/vaasal/deployments/preview/75gmacpp3w
+   A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+   OK Backend READY on branch source-upload: 1 migration applied (20261216125448_create_kolams_gallery); /health answers 200 after 1s
+   OK https://preview-xolw--vaasal.amplify.app answers 200 after 2s
+   Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+     Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+     Run it: aws amplifygen3 db lint --env preview
+
+   The security lint did not run because this computer has neither Docker nor
+   a PostgreSQL client. In its place, the signed-out rules were checked
+   through the Data API of the deployed backend:
+
+   > node scripts/check-gallery.mjs --anon
+   ok    signed out: can read the wall  (200 rows=0)
+   ok    signed out: cannot add  (401 42501)
+   ok    signed out: cannot remove  (401 42501)
+
+   all 3 checks passed
+
+
+5. Full rule check on the deployed preview backend, with two test users
+
+   Run with the owner's go-ahead. The script signs up two throwaway users,
+   tries every rule through the SDK, and removes its own rows.
+
+   > node scripts/check-gallery.mjs
+   ok    signed out: can read the wall  (200 rows=0)
+   ok    signed out: cannot add  (401 42501)
+   ok    signed out: cannot remove  (401 42501)
+   test user: check-a-1797442525837@example.com
+   test user: check-b-1797442527503@example.com
+   ok    A: can add a kolam  (201 rows=1)
+   ok    A: cannot add the same kolam twice  (409 WRITE_CONFLICT)
+   ok    A: cannot add in B’s name  (403 42501)
+   ok    A: cannot set hidden  (403 42501)
+   ok    A: cannot add a code that is not a kolam code  (400 23514)
+   ok    A: cannot edit a row  (403 42501)
+   ok    B: can see A’s kolam  (200 rows=1)
+   ok    signed out: can see A’s kolam  (200 rows=1)
+   ok    B: cannot remove A’s kolam  (200 rows=0)
+   ok    B: can add the same kolam as their own  (201 rows=1)
+   ok    cleanup: removed test row 1  (200 rows=1)
+   ok    cleanup: removed test row 4  (200 rows=1)
+
+   all 15 checks passed
+
+   Both test users were then deleted with
+   "aws amplifygen3 backend user delete --env preview --email <email> --yes".
+   Afterwards "backend user list --env preview" showed no users and the
+   kolams table had 0 rows.
+
+
+6. Walk-through of the live page in a browser, with one test user
+
+   Run with the owner's go-ahead, on https://preview-xolw--vaasal.amplify.app,
+   to check the page itself and not only the SDK. In a browser the sign-in is
+   kept in the page's local storage, which a script does not exercise.
+
+   - Opened a kolam link, chose "Add to the gallery", created an account:
+     the page moved to the gallery form, signed in.
+   - Added the kolam with a name, a town and "seen on a real doorstep":
+     "Your kolam is in the gallery."
+   - Gallery: the kolam showed under "From real doorsteps" with a Remove
+     button. After a full reload the account was still signed in.
+   - Signed out: the kolam stayed visible, the Remove button was gone.
+   - Signed in with a wrong password: "That email and password do not match."
+     Signed in with the right one: accepted.
+   - Added the same kolam again: "You have already added this kolam."
+   - Removed the kolam (two taps): gone from the gallery.
+   - No errors in the browser console other than the two refusals above
+     (401 for the wrong password, 409 for the duplicate).
+
+   The test user was then deleted with "backend user delete". Afterwards the
+   preview backend again had no users and 0 rows.
+
+
+7. First deploy to production
+
+   Run on 17 December 2026, after the owner's go-ahead and after the preview
+   environment had been checked (steps 5 and 6).
+
+   > aws amplifygen3 deploy -e production --app vaasal --region ap-south-1
+   Deploying to App "vaasal"
+   -> Uploading files
+   OK Files uploaded in 0.6s
+
+   DeploymentID 423pp8dc7n created in Environment production!
+     Visit:    URL Pending
+     Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/vaasal/deployments/production/423pp8dc7n
+   The deployment URL will be shown once the deployment completes.
+     -> Queued...
+     -> In progress...
+     OK Migrations applied in 21s (1 applied)
+     OK Built in 6.6s
+     OK Deployed in 2.0s
+     OK Deployment succeeded! (32s)
+
+   DeploymentID 423pp8dc7n created in Environment production!
+     Visit:    https://vaasal.amplify.app
+     Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/vaasal/deployments/production/423pp8dc7n
+   A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+   OK Backend READY on branch production: 1 migration applied (20261216125448_create_kolams_gallery); /health answers 200 after 1s
+   OK https://vaasal.amplify.app answers 200 after 2s
+   Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+     Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+     Run it: aws amplifygen3 db lint --env production
+
+   The signed-out rules were then checked against the production backend.
+   No test users were made on production.
+
+   > node scripts/check-gallery.mjs --anon
+   ok    signed out: can read the wall  (200 rows=0)
+   ok    signed out: cannot add  (401 42501)
+   ok    signed out: cannot remove  (401 42501)
+
+   all 3 checks passed
+
+
+What the skill changed in how this was built
+--------------------------------------------
+
+- "spa_fallback": "/index.html" in amplify.jsonc, so a kolam link such as
+  /k/d5-vb0 opens the app on a direct visit, and kolam codes carry no "."
+  because a last path segment with a dot is not given the fallback.
+- The table's grants, row level security and policies are in the same
+  migration as the table; insert is granted column by column; policies use
+  (select auth.uid()); the owner column is text and references auth."user".
+- The backend's address and publishable key are put into the browser bundle
+  through Vite's "define" (vite.config.ts), not through VITE_ variables.
+- The local backend stack needs Docker, which this computer does not have, so
+  the migration was not applied locally. Its rules are tested in an in-process
+  Postgres instead (tests/gallery-rules.test.ts).

@@ -1,0 +1,153 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Grid } from '../kolam/grid'
+import type { Pixels, Pt } from './homography'
+import { cornersUsable, defaultCorners, dotsOnPhoto, rectify } from './photoTrace'
+
+/** The longer side the photo is shrunk to before any work is done on it. */
+const WORK_SIZE = 1400
+/** The longer side of the straightened picture shown under the drawing. */
+const FLAT_SIZE = 1000
+
+export interface Photo {
+  /** The shrunk photo as a picture the page can show. */
+  url: string
+  width: number
+  height: number
+  pixels: Pixels
+}
+
+export interface FlatPhoto {
+  url: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** align: placing the four markers. trace: drawing over the straightened photo. */
+export type TracePhase = 'align' | 'trace'
+
+function toDataUrl(pixels: Pixels): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = pixels.width
+  canvas.height = pixels.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  const image = ctx.createImageData(pixels.width, pixels.height)
+  image.data.set(pixels.data)
+  ctx.putImageData(image, 0, 0)
+  return canvas.toDataURL('image/jpeg', 0.86)
+}
+
+/** Opens a picture file and shrinks it. The file itself is not kept. */
+async function readPhoto(file: File): Promise<Photo> {
+  const source = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.decoding = 'async'
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('not a picture'))
+      img.src = source
+    })
+    const scale = Math.min(1, WORK_SIZE / Math.max(img.naturalWidth, img.naturalHeight))
+    const width = Math.max(1, Math.round(img.naturalWidth * scale))
+    const height = Math.max(1, Math.round(img.naturalHeight * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) throw new Error('no canvas')
+    // Drawing through a canvas also applies the camera's "which way is up" note.
+    ctx.drawImage(img, 0, 0, width, height)
+    const data = ctx.getImageData(0, 0, width, height)
+    return { url: canvas.toDataURL('image/jpeg', 0.86), width, height, pixels: { data: data.data, width, height } }
+  } finally {
+    URL.revokeObjectURL(source)
+  }
+}
+
+/**
+ * A photo of a real kolam, lined up with the dot grid so it can be traced.
+ * Nothing here leaves the browser.
+ */
+export function usePhotoTrace(grid: Grid) {
+  const [photo, setPhoto] = useState<Photo | null>(null)
+  const [corners, setCorners] = useState<Pt[]>([])
+  const [phase, setPhase] = useState<TracePhase>('align')
+  const [strength, setStrength] = useState(0.65)
+  const [failed, setFailed] = useState(false)
+  const [flat, setFlat] = useState<FlatPhoto | null>(null)
+  const kind = useRef(grid.kind)
+
+  const load = useCallback(
+    async (file: File): Promise<boolean> => {
+      setFailed(false)
+      try {
+        const next = await readPhoto(file)
+        setPhoto(next)
+        setCorners(defaultCorners(grid, next.width, next.height))
+        setPhase('align')
+        setFlat(null)
+        return true
+      } catch {
+        setFailed(true)
+        return false
+      }
+    },
+    [grid],
+  )
+
+  const remove = useCallback(() => {
+    setPhoto(null)
+    setCorners([])
+    setFlat(null)
+    setPhase('align')
+    setFailed(false)
+  }, [])
+
+  // The markers mean corners on a square and tips on a diamond, so a change of
+  // layout puts them back to the start. A change of size keeps them.
+  useEffect(() => {
+    if (kind.current === grid.kind) return
+    kind.current = grid.kind
+    if (!photo) return
+    setCorners(defaultCorners(grid, photo.width, photo.height))
+    setPhase('align')
+  }, [grid, photo])
+
+  const usable = photo !== null && cornersUsable(grid, corners)
+  const dots = useMemo(() => (photo ? dotsOnPhoto(grid, corners) : []), [photo, grid, corners])
+
+  // Straighten the photo whenever tracing starts or the grid changes size.
+  useEffect(() => {
+    if (!photo || phase !== 'trace') return
+    const result = rectify(photo.pixels, corners, grid, FLAT_SIZE)
+    if (!result) {
+      setPhase('align')
+      return
+    }
+    setFlat({ url: toDataUrl(result.pixels), x: result.x, y: result.y, width: result.width, height: result.height })
+  }, [photo, phase, corners, grid])
+
+  return {
+    photo,
+    corners,
+    setCorners,
+    phase,
+    /** The straightened photo, once tracing has started. */
+    flat: phase === 'trace' ? flat : null,
+    /** Where the grid's dots fall on the photo with the markers as they are. */
+    dots,
+    usable,
+    failed,
+    strength,
+    setStrength,
+    load,
+    remove,
+    startTracing: useCallback(() => setPhase('trace'), []),
+    realign: useCallback(() => setPhase('align'), []),
+  }
+}
+
+export type PhotoTrace = ReturnType<typeof usePhotoTrace>

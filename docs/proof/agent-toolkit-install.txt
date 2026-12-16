@@ -1,0 +1,18 @@
+# Install record for the aws-amplify skill (Agent Toolkit for AWS).
+# The home folder path is shortened to ~, and an arrow character the terminal
+# could not print is written as ->. Nothing else is changed.
+# 2026-12-16T11:08:28Z
+$ aws --version
+aws-cli/2.38.3 Python/3.14.6 Windows/11 exe/AMD64
+
+$ aws agent-toolkit add-skill --skill-name aws-amplify --agent claude-code --region us-east-1
+  Installed aws-amplify (v3) to Claude Code -> ~/.claude/skills.
+exit=0
+
+$ aws agent-toolkit list-installed-skills --region us-east-1 --output json   (entry for aws-amplify)
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "~/.claude/skills\\aws-amplify\\SKILL.md"
+        },
+        {

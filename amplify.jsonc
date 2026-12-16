@@ -1,0 +1,25 @@
+{
+  "name": "vaasal",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Kolam links such as /k/d5-vb0 are client routes: serve the app for them.
+  // shell.html is the page with nothing drawn in it yet (scripts/prerender.mjs);
+  // index.html now carries the home page's own HTML and would flash it first.
+  // "local init" and "local backend add" drop this line when they rewrite the file.
+  "spa_fallback": "/shell.html",
+  "backend": {
+    "auth": {
+      "appName": "vaasal",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}

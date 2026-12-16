@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#b3402a" />
+    <title>Vaasal: draw a kolam, watch the line, send it home</title>
+    <meta
+      name="description"
+      content="A kolam is one line of rice flour looped around a grid of dots on the doorstep each morning. Draw your own, watch how the line travels, and share it as a link."
+    />
+    <meta property="og:title" content="Vaasal: draw a kolam, watch the line, send it home" />
+    <meta
+      property="og:description"
+      content="Draw a kolam on a grid of dots, see if it is one unbroken line, and share it as a link that redraws itself."
+    />
+    <meta property="og:type" content="website" />
+    <script>
+      // The pages are built ahead of time in English. For someone who reads the
+      // site in Tamil, keep that copy out of sight until the app has started,
+      // so English does not flash by. If the app never starts, show it anyway.
+      try {
+        var saved = localStorage.getItem('vaasal.lang')
+        if (saved === 'ta' || (!saved && (navigator.language || '').toLowerCase().indexOf('ta') === 0)) {
+          document.documentElement.className = 'wait'
+          setTimeout(function () {
+            document.documentElement.className = ''
+          }, 4000)
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript><p class="noscript">Drawing, playback and the gallery need JavaScript switched on.</p></noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

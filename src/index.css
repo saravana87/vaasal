@@ -1,0 +1,1093 @@
+/* Vaasal: the festival doorway.
+
+   Four flat colours from a Tamil threshold on a good day: the red ochre wash
+   (kaavi), lime white, turmeric, and mango leaf. A kolam is always white on
+   red, the way flour looks on a washed step. Blocks have hard corners; there
+   are no shadows, glows or soft gradients. The lettering is one family, drawn
+   narrow and heavy like a hand-painted signboard, in Tamil and English. */
+
+:root {
+  --kaavi: #b3402a;
+  --kaavi-deep: #8f2f1e;
+  --lime: #f7f2e7;
+  --lime-dim: #ebe3d1;
+  --ink: #17110d;
+  --ash: #65574c;
+  --turmeric: #f2b01e;
+  --leaf: #2a7348;
+
+  --font: 'Anek Tamil Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rule: 2px;
+  --shell: 1120px;
+  --tabbar: 56px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--lime);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.04;
+  margin: 0;
+  text-wrap: balance;
+}
+:lang(ta) h1,
+:lang(ta) h2,
+:lang(ta) h3 {
+  font-stretch: 86%;
+  line-height: 1.3;
+}
+h1 {
+  font-size: clamp(2.3rem, 6vw, 3.8rem);
+}
+:lang(ta) h1 {
+  font-size: clamp(1.8rem, 4.6vw, 2.9rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+:lang(ta) h2 {
+  font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+}
+h3 {
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.doorway :focus-visible,
+.foot :focus-visible {
+  outline-color: var(--lime);
+}
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding-inline: clamp(16px, 4vw, 32px);
+}
+
+.muted {
+  color: var(--ash);
+}
+
+.eyebrow {
+  font-weight: 800;
+  font-stretch: 88%;
+  color: var(--kaavi);
+}
+
+.lead {
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  max-width: 36em;
+}
+
+.text-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--kaavi);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.text-link:hover {
+  background: var(--turmeric);
+}
+
+/* The painted bands of a doorstep, used wherever one area ends and another begins. */
+.stripes {
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--lime) 0 12px, var(--kaavi) 12px 24px);
+}
+
+/* The doorway: mango leaves across the top, then the name and the way in */
+
+.top {
+  background: var(--lime);
+  border-bottom: var(--rule) solid var(--ink);
+}
+.thoranam {
+  display: block;
+  color: var(--leaf);
+}
+.thoranam-string {
+  fill: var(--ink);
+}
+.topbar {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-height: 60px;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  align-self: center;
+  margin-right: auto;
+  padding-block: 4px;
+  text-decoration: none;
+  line-height: 1;
+}
+.brand-ta {
+  font-size: 2.3rem;
+  font-weight: 800;
+  font-stretch: 80%;
+  color: var(--kaavi);
+}
+.brand-en {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-stretch: 88%;
+}
+
+.nav-blocks {
+  display: flex;
+}
+.nav-blocks a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--lime);
+  background: var(--ink);
+  border-left: var(--rule) solid var(--lime);
+}
+.nav-blocks a:hover {
+  background: var(--kaavi);
+}
+.nav-blocks a[aria-current='page'] {
+  color: var(--ink);
+  background: var(--turmeric);
+}
+.nav-blocks a:focus-visible {
+  outline-offset: -5px;
+  outline-color: currentColor;
+}
+
+.lang {
+  align-self: center;
+  height: 40px;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--lime);
+  border: var(--rule) solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.lang:hover {
+  background: var(--turmeric);
+}
+
+/* The board a kolam sits on: a red-washed patch of ground */
+
+.ground {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 5%;
+  background: var(--kaavi);
+}
+.ground-small {
+  padding: 9%;
+}
+.ground-split {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 14% 16%;
+}
+
+.kolam {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kolam-dots {
+  fill: var(--lime);
+}
+.kolam-head {
+  fill: var(--turmeric);
+}
+.dots-only .kolam-lines {
+  display: none;
+}
+
+/* The gaps you tap in the studio */
+
+.gap-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gap-mark {
+  fill: var(--turmeric);
+  pointer-events: none;
+}
+.gap.is-cross .gap-mark {
+  opacity: 0;
+}
+.gap-ring {
+  fill: rgba(242, 176, 30, 0.2);
+  stroke: var(--turmeric);
+  stroke-width: 0.025;
+  opacity: 0;
+  pointer-events: none;
+}
+.gap.is-lit .gap-ring {
+  opacity: 1;
+}
+
+/* Buttons and controls: solid blocks with hard corners */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--lime);
+  border: var(--rule) solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  color: var(--lime);
+  background: var(--ink);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn-primary {
+  background: var(--turmeric);
+  border-color: var(--turmeric);
+}
+.btn-primary:hover:not(:disabled) {
+  color: var(--turmeric);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.btn-large {
+  padding: 14px 24px;
+  font-size: 1.12rem;
+}
+.btn-wide {
+  width: 100%;
+}
+.doorway .btn {
+  border-color: var(--lime);
+}
+.doorway .btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.doorway .btn-primary {
+  border-color: var(--turmeric);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.button-row-even > * {
+  flex: 1 1 0;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+.field-label {
+  font-size: 1.08rem;
+  font-weight: 800;
+  font-stretch: 86%;
+}
+
+.segmented {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 var(--rule) var(--rule) 0;
+}
+.segmented-wrap {
+  flex-wrap: wrap;
+}
+.segmented button {
+  position: relative;
+  margin: 0 calc(var(--rule) * -1) calc(var(--rule) * -1) 0;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--lime);
+  border: var(--rule) solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.segmented button:hover {
+  background: var(--lime-dim);
+}
+.segmented button[aria-pressed='true'] {
+  color: var(--lime);
+  background: var(--kaavi);
+}
+.segmented button:focus-visible {
+  z-index: 1;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+}
+.stepper button {
+  width: 42px;
+  height: 42px;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lime);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--kaavi);
+}
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.stepper output {
+  min-width: 8.5em;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrub {
+  width: 100%;
+  accent-color: var(--kaavi);
+  cursor: pointer;
+}
+
+.range-row {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.range-row progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--kaavi);
+}
+
+/* Opening screen: today's kolam on the red ground, waiting to be drawn */
+
+.doorway {
+  color: var(--lime);
+  background: var(--kaavi);
+}
+.doorway-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(16px, 5vw, 64px);
+  padding-block: clamp(18px, 4vw, 44px);
+}
+.doorway-side {
+  display: grid;
+  gap: 20px;
+  align-content: center;
+}
+.doorway-board {
+  width: 100%;
+  max-width: min(100%, 70vh);
+  justify-self: center;
+}
+.doorway-board .ground {
+  padding: 1%;
+}
+.doorway h1 {
+  font-size: 1.25rem;
+  font-stretch: 88%;
+  line-height: 1.2;
+}
+.datebox {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  line-height: 1;
+}
+.datebox-day {
+  font-size: clamp(4.6rem, 11vw, 7.6rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.78;
+  color: var(--turmeric);
+}
+.datebox-rest {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 2px;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.datebox-season {
+  width: fit-content;
+  padding: 4px 10px 3px;
+  font-weight: 800;
+  color: var(--kaavi);
+  background: var(--lime);
+}
+.doorway-say {
+  font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.08;
+}
+:lang(ta) .doorway-say {
+  font-size: clamp(1.4rem, 2.8vw, 2rem);
+  font-stretch: 86%;
+  line-height: 1.32;
+}
+.doorway-what {
+  max-width: 30em;
+  font-size: 1.08rem;
+}
+.doorway .text-link {
+  text-decoration-color: var(--turmeric);
+}
+.doorway .text-link:hover {
+  color: var(--ink);
+}
+
+.section {
+  display: grid;
+  gap: 22px;
+  padding-block: clamp(28px, 5vw, 56px);
+}
+.page .section {
+  padding-block: clamp(16px, 3vw, 28px);
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 32px);
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  counter-increment: step;
+}
+.steps .ground {
+  max-width: 240px;
+}
+.steps h3::before {
+  content: counter(step);
+  display: inline-block;
+  min-width: 1.5em;
+  margin-right: 0.45em;
+  padding: 0.12em 0.3em 0.02em;
+  text-align: center;
+  background: var(--turmeric);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: clamp(12px, 2.2vw, 22px);
+}
+.card {
+  display: grid;
+  text-decoration: none;
+}
+.card-caption {
+  padding: 7px 10px 5px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lime);
+  background: var(--ink);
+  overflow-wrap: anywhere;
+}
+.card:hover .card-caption {
+  color: var(--ink);
+  background: var(--turmeric);
+}
+.card-caption strong {
+  display: block;
+  font-weight: 800;
+}
+.card-caption span {
+  display: block;
+  font-weight: 500;
+}
+.card-wrap {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.card-remove {
+  justify-self: start;
+  font-size: 0.92rem;
+}
+
+/* Studio, view, learn and "add to the gallery": a board and a column of controls */
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 380px);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: start;
+  padding-block: clamp(14px, 3vw, 32px) clamp(40px, 6vw, 72px);
+}
+.studio-stage {
+  display: grid;
+  width: 100%;
+  max-width: min(100%, 78vh);
+  justify-self: center;
+}
+.studio-panel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.panel-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  color: var(--kaavi);
+}
+:lang(ta) .panel-title {
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+}
+.facts {
+  font-weight: 800;
+}
+.hint {
+  padding-top: 12px;
+  color: var(--ash);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--turmeric);
+}
+.status > div {
+  display: grid;
+}
+.status strong {
+  font-size: 1.18rem;
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1.2;
+}
+.status > div > span {
+  font-size: 0.96rem;
+}
+.status-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--turmeric);
+  background: var(--ink);
+}
+.status.is-one {
+  color: var(--lime);
+  background: var(--leaf);
+}
+.status.is-one .status-mark {
+  color: var(--leaf);
+  background: var(--lime);
+}
+
+.player {
+  display: grid;
+  gap: 16px;
+}
+
+.share {
+  display: grid;
+  gap: 6px;
+}
+.share-status {
+  min-height: 1.2em;
+  font-size: 0.92rem;
+  color: var(--ash);
+  overflow-wrap: anywhere;
+}
+
+/* Tracing from a photo */
+
+.photo-stage {
+  background: var(--ink);
+}
+.aligner {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.aligner-outline {
+  fill: rgba(242, 176, 30, 0.1);
+  stroke: var(--turmeric);
+  stroke-dasharray: 2 1.2;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.aligner-outline.is-bad {
+  fill: rgba(179, 64, 42, 0.2);
+  stroke: #ff8a70;
+}
+.aligner-dot {
+  fill: var(--turmeric);
+  stroke: var(--ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.aligner-marker {
+  cursor: grab;
+  outline: none;
+}
+.aligner-marker:active {
+  cursor: grabbing;
+}
+.aligner-hit {
+  fill: transparent;
+}
+.aligner-ring {
+  fill: rgba(23, 17, 13, 0.25);
+  stroke: #fff;
+}
+.aligner-cross {
+  fill: none;
+  stroke: #fff;
+}
+.aligner-marker:focus-visible .aligner-ring,
+.aligner-marker:hover .aligner-ring {
+  stroke: var(--turmeric);
+}
+.photo-steps {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+.ground.is-tracing {
+  background: var(--ink);
+}
+/* Thin and yellow, so the flour line in the photo shows around it. */
+.is-tracing .kolam-lines {
+  stroke-width: 0.05;
+  opacity: 0.95;
+}
+.is-tracing .kolam-lines path {
+  stroke: var(--turmeric);
+}
+.is-tracing .kolam-dots {
+  fill: var(--turmeric);
+}
+.file-button {
+  position: relative;
+  overflow: hidden;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.file-button:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Following the line with a finger */
+
+.follow,
+.learn .kolam {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.learn-pad {
+  fill: transparent;
+  touch-action: none;
+  cursor: crosshair;
+}
+.learn-guide,
+.learn-ahead,
+.learn-done {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.learn-guide {
+  stroke: var(--lime);
+  stroke-width: 0.05;
+  opacity: 0.3;
+}
+.learn-ahead {
+  stroke: var(--turmeric);
+  stroke-width: 0.06;
+}
+.learn-done {
+  stroke: var(--lime);
+  stroke-width: 0.085;
+}
+.learn-head {
+  fill: var(--turmeric);
+  pointer-events: none;
+}
+.learn-pulse {
+  fill: none;
+  stroke: var(--turmeric);
+  stroke-width: 0.035;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: learn-pulse 1.5s ease-out infinite;
+}
+@keyframes learn-pulse {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Forms: sign-in and "add to the gallery" */
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+.form-field label {
+  font-weight: 800;
+  font-stretch: 88%;
+}
+.form-optional {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ash);
+}
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: var(--rule) solid var(--ink);
+  border-radius: 0;
+}
+.input:focus-visible {
+  outline: 3px solid var(--turmeric);
+  outline-offset: 0;
+}
+.form-help {
+  font-size: 0.94rem;
+  color: var(--ash);
+}
+.form-error {
+  font-weight: 700;
+  color: var(--kaavi-deep);
+}
+.form-error:empty {
+  display: none;
+}
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: start;
+  font-weight: 700;
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--kaavi);
+}
+.check small {
+  grid-column: 2;
+  font-weight: 450;
+}
+.notice {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: var(--rule) solid var(--ink);
+}
+.notice strong {
+  font-weight: 800;
+}
+.notice.is-good {
+  color: var(--lime);
+  background: var(--leaf);
+  border-color: var(--leaf);
+}
+.link-button {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--kaavi);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.link-button:hover {
+  background: var(--turmeric);
+}
+.signed-in {
+  font-size: 0.96rem;
+  color: var(--ash);
+}
+
+/* Text pages */
+
+.page {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding-block: clamp(18px, 4vw, 40px) clamp(40px, 6vw, 72px);
+}
+.page > h1,
+.prose > h1 {
+  color: var(--kaavi);
+}
+.prose {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  max-width: 760px;
+  padding-block: clamp(18px, 4vw, 40px) clamp(40px, 6vw, 72px);
+}
+.prose h2 {
+  margin-top: 18px;
+}
+.prose p {
+  font-size: 1.12rem;
+}
+
+/* The foot of the door */
+
+.foot {
+  color: var(--lime);
+  background: var(--ink);
+}
+.foot-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding-block: 16px 18px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* See the script in index.html: hides the English copy built ahead of time
+   from someone who reads the site in Tamil, until the app has started. */
+html.wait #root {
+  visibility: hidden;
+}
+
+.noscript {
+  margin: 0;
+  padding: 10px 16px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--turmeric);
+}
+
+/* Narrower screens */
+
+@media (max-width: 860px) {
+  .doorway-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  /* Date, then the board, then what to do with it. */
+  .doorway-side {
+    display: contents;
+  }
+  .datebox {
+    order: 1;
+  }
+  .doorway h1 {
+    order: 2;
+  }
+  .doorway-board {
+    order: 3;
+    max-width: 560px;
+  }
+  .doorway-say {
+    order: 4;
+  }
+  .doorway-what {
+    order: 5;
+  }
+  .doorway .button-row {
+    order: 6;
+  }
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .steps li {
+    grid-template-columns: 110px 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+  .steps .ground {
+    grid-row: span 2;
+  }
+}
+
+/* On a phone the way in moves to the bottom, under the thumb. */
+@media (max-width: 720px) {
+  #root {
+    padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px));
+  }
+  .nav-blocks {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    height: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--ink);
+    border-top: var(--rule) solid var(--lime);
+  }
+  .nav-blocks a {
+    flex: 1 1 0;
+    padding: 0 4px;
+  }
+  .nav-blocks a:first-child {
+    border-left: 0;
+  }
+  .topbar {
+    min-height: 52px;
+  }
+  .brand-ta {
+    font-size: 2rem;
+  }
+  .thoranam {
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-pulse {
+    animation: none;
+    opacity: 0.85;
+  }
+}
