@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && vite build --ssr server/site.ts --outDir dist-server && node scripts/prerender.mjs",
+    "build:amplify": "adapter-nodejs build --entrypoint server/main.mjs --route /k --route /picture --static-dir dist",
+    "serve": "node server/main.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run"
@@ -20,6 +22,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.0",
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",

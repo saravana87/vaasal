@@ -6,14 +6,22 @@
   },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    // Builds the site into dist/, then packages it with the small server that
+    // answers /k/... and /picture/... (server/) into .amplify/.
+    "build": "npm run build:amplify",
+    "output_directory": ".amplify"
   },
-  // Kolam links such as /k/d5-vb0 are client routes: serve the app for them.
-  // shell.html is the page with nothing drawn in it yet (scripts/prerender.mjs);
-  // index.html now carries the home page's own HTML and would flash it first.
-  // "local init" and "local backend add" drop this line when they rewrite the file.
-  "spa_fallback": "/shell.html",
+  // These addresses have no file behind them: the app works out what to show,
+  // so each gets shell.html, the page with nothing drawn in it yet. A new kind
+  // of address in src/App.tsx needs a line here too. ("spa_fallback" would cover
+  // them all, but it has no effect on a site packaged with a server.)
+  // "local init" and "local backend add" drop this block when they rewrite the file.
+  "routes": {
+    "/draw": { "to": "/shell.html" },
+    "/draw/*": { "to": "/shell.html" },
+    "/learn/*": { "to": "/shell.html" },
+    "/publish/*": { "to": "/shell.html" }
+  },
   "backend": {
     "auth": {
       "appName": "vaasal",

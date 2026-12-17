@@ -31,16 +31,17 @@ Built for the AWS "Amplify Your Ideas" competition, category
   hand draws it in. Three levels of help, down to drawing from memory. The
   opening screen is this, with the kolam of the day.
 - **Share as a link.** A whole kolam fits in a short code in the address
-  (for example `/k/d5-vb0`). Nothing is uploaded: the link is the kolam.
+  (for example `/k/d5-vb0`). Nothing is uploaded: the link is the kolam. Sent in
+  a chat, the link shows a picture of that kolam before anyone opens it.
 - **Kolam of the day.** The same new kolam for everyone each morning, India time.
 - **Gallery.** Anyone can read the public wall. To put a kolam on it you make an
   account, give the name to show, and can mark it as one you saw on a real
   doorstep. You can take your own kolams down again.
 - **English and Tamil.**
 
-Drawing, the one-line check, playback and share links run in the browser and
-need no account and no server. Only the gallery uses the backend, and when the
-backend cannot be reached the rest of the app carries on without it.
+Drawing, the one-line check, learning and playback run in the browser and need
+no account. Only the gallery uses the backend, and when the backend cannot be
+reached the rest of the app carries on without it.
 
 ## How it works
 
@@ -84,17 +85,35 @@ gradients or rounded corners. All of it is in `src/index.css`.
 `npm run build` also writes the home, about and gallery pages out as real HTML
 (`src/entry-server.tsx`, `scripts/prerender.mjs`), so a search engine, a link
 preview or an automated reader gets the words, the links and the kolams
-without running any script. Every other address is served `shell.html`, the
-empty page, so a kolam link opens straight on its own screen.
+without running any script. The studio and practice addresses are served
+`shell.html`, the empty page, so they open straight on their own screen.
+
+### The picture on a shared link
+
+A chat app runs no JavaScript and does not accept an SVG, so a kolam's link has
+to arrive with its title and a finished picture already in the page. A small
+Node.js server on Amplify does only this:
+
+| File | What it does |
+|---|---|
+| `server/site.ts` | Answers `/k/<code>` and `/picture/<code>.png` |
+| `server/picture.ts` | Draws the kolam straight onto pixels and packs a PNG, with no image library |
+| `server/tags.ts` | Writes the title and picture tags into the page |
+| `server/main.mjs` | Starts it; Amplify runs this file |
+
+The kolam is worked out from the code in the address, so nothing is looked up
+and nothing is stored. A picture takes a few hundredths of a second to draw and
+is then kept at the edge. If drawing ever fails, the link still opens: the plain
+page is sent and the browser draws the kolam as always.
 
 ### The gallery backend
 
 The gallery is the Amplify Gen 3 backend: managed Postgres, sign-in, and a Data
-API in front of the table. There is no server code of our own.
+API in front of the table. None of it goes through the server above.
 
 | File | What it does |
 |---|---|
-| `amplify.jsonc` | App settings: build, the single-page fallback for kolam links, sign-in |
+| `amplify.jsonc` | App settings: build, the addresses served by `shell.html`, sign-in |
 | `migrations/` | The `kolams` table with its grants and row level security rules |
 | `src/lib/backend.ts` | The one connection to the backend, loaded only when the gallery is opened |
 | `src/lib/gallery.ts` | Read the wall, add a kolam, remove your own |
@@ -122,8 +141,9 @@ Needs Node.js 22.12 or later.
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # engine tests, and the gallery rules in an in-process Postgres
+npm test         # engine, picture and server tests, and the gallery rules in an in-process Postgres
 npm run build    # type-check, build to dist/, and write the static pages
+npm run serve    # after a build: the server for kolam links, on http://localhost:3000/k/d5-vb0
 ```
 
 Run this way the app has no backend, so the gallery shows only the starter
@@ -141,8 +161,10 @@ dev server together and sets them for you.
 
 ## Deploy
 
-The app is a static single-page site with an Amplify Gen 3 backend. It needs
-AWS CLI 2.44 or later, which includes `aws amplifygen3`.
+The app is a set of static pages, a small server for kolam links, and an Amplify
+Gen 3 backend. `npm run build:amplify` packages the first two together; Amplify
+runs it on each deploy. Deploying needs AWS CLI 2.44 or later, which includes
+`aws amplifygen3`.
 
 ```bash
 aws login                              # sign in to the AWS account
