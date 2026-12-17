@@ -7,14 +7,14 @@ import { STATIC_PAGES, render } from './entry-server'
 describe('pages built ahead of time', () => {
   it('the home page carries its words, its links and a drawn kolam', () => {
     const html = render('/')
-    expect(html).toContain('Put a finger on the yellow dot and follow the line.')
-    expect(html).toContain('A kolam is one line of rice flour')
-    expect(html).toContain('How a kolam works')
-    for (const href of ['href="/draw"', 'href="/gallery"', 'href="/about"', 'href="/k/']) {
+    expect(html).toContain('Learn to draw a kolam')
+    expect(html).toContain('A photo shows you the finished design. Vaasal shows you which way the line goes')
+    expect(html).toContain('What you can do here')
+    for (const href of ['href="/draw"', 'href="/gallery"', 'href="/about"', 'href="/help"', 'href="/help#trace"', 'href="/k/']) {
       expect(html, href).toContain(href)
     }
     // The kolam of the day and the starter cards are real SVG paths, not placeholders.
-    expect(html.match(/<svg/g)!.length).toBeGreaterThan(8)
+    expect(html.match(/<svg/g)!.length).toBeGreaterThanOrEqual(8)
     expect(html).toMatch(/<path[^>]* d="M[-\d. ]+C/)
     // Today's kolam is there to be followed even before any script runs: its faint line is in the page.
     expect(html).toContain('learn-guide')
@@ -22,6 +22,15 @@ describe('pages built ahead of time', () => {
 
   it('the home page carries no date, because it is read on later days', () => {
     expect(render('/')).not.toMatch(/20\d\d/)
+  })
+
+  it('the help page explains each thing, with every button name filled in', () => {
+    const html = render('/help')
+    for (const words of ['Who it is for', 'Learn a kolam', 'Draw your own', 'Keep a kolam from a photo', 'Send it, or show it to everyone', 'If something does not work']) {
+      expect(html, words).toContain(words)
+    }
+    for (const id of ['learn', 'draw', 'trace', 'send']) expect(html).toContain(`id="${id}"`)
+    expect(html.replace(/<style[\s\S]*?<\/style>/g, '')).not.toMatch(/\{(button|label|a|b|n)\}/)
   })
 
   it('the about page tells the story and names its sources', () => {

@@ -475,18 +475,19 @@ a {
   padding: 1%;
 }
 .doorway h1 {
-  font-size: 1.25rem;
-  font-stretch: 88%;
-  line-height: 1.2;
+  font-size: clamp(2.4rem, 5vw, 3.9rem);
+}
+:lang(ta) .doorway h1 {
+  font-size: clamp(1.75rem, 3.6vw, 2.7rem);
 }
 .datebox {
   display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  line-height: 1;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.1;
 }
 .datebox-day {
-  font-size: clamp(4.6rem, 11vw, 7.6rem);
+  font-size: clamp(2.9rem, 5vw, 4.2rem);
   font-weight: 800;
   font-stretch: 75%;
   line-height: 0.78;
@@ -494,12 +495,12 @@ a {
 }
 .datebox-rest {
   display: grid;
-  gap: 6px;
-  padding-bottom: 2px;
-  font-size: 1.12rem;
+  gap: 3px;
+  font-size: 1.05rem;
   font-weight: 700;
 }
 .datebox-season {
+  margin-left: auto;
   width: fit-content;
   padding: 4px 10px 3px;
   font-weight: 800;
@@ -507,15 +508,13 @@ a {
   background: var(--lime);
 }
 .doorway-say {
-  font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+  padding: 9px 12px 7px;
+  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
   font-weight: 800;
-  font-stretch: 78%;
-  line-height: 1.08;
-}
-:lang(ta) .doorway-say {
-  font-size: clamp(1.4rem, 2.8vw, 2rem);
-  font-stretch: 86%;
-  line-height: 1.32;
+  font-stretch: 90%;
+  line-height: 1.25;
+  color: var(--ink);
+  background: var(--turmeric);
 }
 .doorway-what {
   max-width: 30em;
@@ -570,6 +569,174 @@ a {
   padding: 0.12em 0.3em 0.02em;
   text-align: center;
   background: var(--turmeric);
+}
+
+/* What you can do here: lines on a signboard, not boxes */
+
+.doings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--rule) solid var(--ink);
+}
+.doings li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) auto;
+  gap: 6px 28px;
+  align-items: baseline;
+  padding-block: 16px 14px;
+  border-top: var(--rule) solid var(--ink);
+}
+.doings h3 {
+  font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+  color: var(--kaavi);
+}
+:lang(ta) .doings h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+/* Help: one lesson at a time, words on one side and the thing itself on the other */
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(18px, 4vw, 56px);
+  align-items: center;
+  padding-block: clamp(22px, 4vw, 44px);
+  scroll-margin-top: 8px;
+}
+.lesson + .lesson {
+  border-top: var(--rule) solid var(--ink);
+}
+.lesson-words {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.lesson h2 {
+  color: var(--kaavi);
+}
+.lesson ol {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  counter-reset: lesson;
+}
+.lesson li {
+  display: grid;
+  grid-template-columns: 1.9em 1fr;
+  gap: 12px;
+  font-size: 1.08rem;
+  counter-increment: lesson;
+}
+.lesson li::before {
+  content: counter(lesson);
+  height: 1.75em;
+  font-weight: 800;
+  line-height: 1.9em;
+  text-align: center;
+  background: var(--turmeric);
+}
+.demo {
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}
+.demo-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 12px 7px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lime);
+  background: var(--ink);
+}
+.demo-bar .link-button {
+  flex: none;
+  color: var(--turmeric);
+}
+.demo-bar .link-button:hover {
+  color: var(--ink);
+}
+.demo-tap {
+  fill: rgba(242, 176, 30, 0.35);
+  stroke: var(--turmeric);
+  stroke-width: 0.035;
+}
+.demo:has(.demo-photo) .ground {
+  padding: 0;
+}
+.demo-floor {
+  fill: #7d6f63;
+}
+.demo-flour {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.demo-trace {
+  fill: none;
+  stroke: var(--turmeric);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.demo-dot {
+  fill: var(--turmeric);
+}
+.demo-marker {
+  fill: rgba(23, 17, 13, 0.35);
+  stroke: #fff;
+  stroke-width: 1;
+}
+.demo-link {
+  border: var(--rule) solid var(--ink);
+  border-bottom: 0;
+}
+.demo-wide {
+  aspect-ratio: 1.9;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 3%;
+}
+.demo-link-words {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 8px;
+  line-height: 1.3;
+}
+.demo-link-words strong {
+  font-weight: 800;
+}
+.demo-link-words span {
+  font-size: 0.94rem;
+  color: var(--ash);
+}
+.who {
+  display: grid;
+  gap: 12px;
+  padding-block: 12px 22px;
+}
+.who dl,
+.trouble {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.who dt,
+.trouble dt {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-stretch: 90%;
+}
+.who dd,
+.trouble dd {
+  margin: 0;
+  max-width: 44em;
 }
 
 .cards {
@@ -798,14 +965,20 @@ a {
 
 .follow,
 .learn .kolam {
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .learn-pad {
   fill: transparent;
+}
+/* Only here does a touch draw. Elsewhere on the board it scrolls the page. */
+.learn-grab {
+  fill: transparent;
   touch-action: none;
-  cursor: crosshair;
+  cursor: grab;
+}
+.learn-grab:active {
+  cursor: grabbing;
 }
 .learn-guide,
 .learn-ahead,
@@ -840,6 +1013,10 @@ a {
   transform-box: fill-box;
   transform-origin: center;
   animation: learn-pulse 1.5s ease-out infinite;
+}
+.learn-pulse.is-calling {
+  stroke-width: 0.07;
+  animation-duration: 0.7s;
 }
 @keyframes learn-pulse {
   from {
@@ -1018,28 +1195,35 @@ html.wait #root {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  /* Date, then the board, then what to do with it. */
+  /* What it is, then what to do, then the board to do it on. */
   .doorway-side {
     display: contents;
   }
-  .datebox {
-    order: 1;
+  .doorway-grid {
+    gap: 12px;
   }
-  .doorway h1 {
-    order: 2;
+  /* Always room for two lines, so the board does not jump under a finger. */
+  .doorway-say {
+    display: flex;
+    align-items: center;
+    min-height: calc(2.5em + 16px);
   }
   .doorway-board {
-    order: 3;
+    order: 1;
     max-width: 560px;
   }
-  .doorway-say {
-    order: 4;
-  }
-  .doorway-what {
-    order: 5;
-  }
   .doorway .button-row {
-    order: 6;
+    order: 2;
+  }
+  .doings li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .doings .text-link {
+    justify-self: start;
+  }
+  .lesson {
+    grid-template-columns: 1fr;
   }
   .studio {
     grid-template-columns: 1fr;

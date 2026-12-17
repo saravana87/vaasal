@@ -14,9 +14,6 @@ const en = {
   'lang.switchLabel': 'Read this site in Tamil',
 
   'home.today': 'Today’s kolam',
-  'home.follow': 'Put a finger on the yellow dot and follow the line.',
-  'home.what':
-    'A kolam is one line of rice flour, looped around a grid of dots on the doorstep every morning. This is today’s.',
   'home.send': 'Send it to someone',
   'home.practise': 'Practise it again',
   'season.margazhi': 'Margazhi',
@@ -32,6 +29,80 @@ const en = {
   'home.step3.text': 'The best kolams are a single line with no beginning and no end. Vaasal tells you when yours is.',
   'home.galleryTitle': 'Start from one of these',
   'home.galleryLink': 'See the whole gallery',
+
+  'home.title': 'Learn to draw a kolam',
+  'home.what':
+    'A kolam is the rice flour pattern drawn at the door of Tamil homes every morning. A photo shows you the finished design. Vaasal shows you which way the line goes, so you can draw it yourself.',
+  'home.follow': 'Try it: put a finger on the yellow dot and follow the line.',
+  'home.help': 'How to use it',
+  'home.do': 'What you can do here',
+  'home.do.how': 'See how',
+  'home.do.learn': 'Learn one',
+  'home.do.learn.text':
+    'Follow the line with your finger, in the order a hand draws it. When you know it, do it from memory.',
+  'home.do.draw': 'Draw your own',
+  'home.do.draw.text':
+    'Tap between the dots. Vaasal tells you if it is one unbroken line, and can join it for you.',
+  'home.do.trace': 'Keep one from a real door',
+  'home.do.trace.text':
+    'Take a photo of a kolam at home and trace it. You keep the line, not only the picture, so anyone can learn it later.',
+  'home.do.send': 'Send it to someone',
+  'home.do.send.text':
+    'The whole kolam fits inside a link. They open it and see it being drawn. No app to install and no account.',
+  'nav.help': 'Help',
+  'learn.astray': 'Come back to the yellow dot. The line is waiting there.',
+  'help.link': 'See how',
+  'help.title': 'How to use Vaasal',
+  'help.show': 'Show me',
+  'help.who': 'Who it is for',
+  'help.who.learn': 'You never learned, or you forgot',
+  'help.who.learn.text': 'Practise one kolam with your finger until you can do it on the floor.',
+  'help.who.away': 'You live away from home',
+  'help.who.away.text': 'Open the kolam your family sends and see it being drawn, line by line.',
+  'help.who.keep': 'Someone at home draws beautiful kolams',
+  'help.who.keep.text': 'Trace them from photos, so the way they are drawn is not lost.',
+  'help.learn.title': 'Learn a kolam',
+  'help.learn.1': 'Open today’s kolam, or pick one from the gallery and press “{button}”.',
+  'help.learn.2': 'Put a finger on the yellow dot and move along the faint line.',
+  'help.learn.3': 'Lift your finger whenever you like. Carry on from the yellow dot.',
+  'help.learn.4': 'When it feels easy, choose “{button}”.',
+  'help.learn.caption': 'The yellow dot shows where the hand goes next',
+  'help.learn.go': 'Learn today’s kolam',
+  'help.draw.title': 'Draw your own',
+  'help.draw.1': 'Open Draw and press “{button}” to start with an empty grid.',
+  'help.draw.2':
+    'Tap between two dots. The line crosses there and the two rings become one. Tap again to undo it.',
+  'help.draw.3': 'The box beside the board counts your lines. Press “{button}” if you want help.',
+  'help.draw.4':
+    '“{label}” repeats each tap on the other sides. Choose “{button}” to change one place at a time.',
+  'help.trace.title': 'Keep a kolam from a photo',
+  'help.trace.1': 'Take a photo with the whole kolam in it, in good light.',
+  'help.trace.2': 'Open Draw, press “{button}” and choose your photo.',
+  'help.trace.3': 'Set the layout and size until the number of dots is the same as in the photo.',
+  'help.trace.4': 'Drag the four markers onto the outer dots, then press “{button}”.',
+  'help.trace.5': 'Tap wherever the line crosses in your photo.',
+  'help.trace.caption1': 'Put the four markers on the outer dots',
+  'help.trace.caption2': 'Then tap where the line crosses',
+  'help.trace.go': 'Open Draw to trace one',
+  'help.send.title': 'Send it, or show it to everyone',
+  'help.send.1': 'Open any kolam and press “{a}” or “{b}”.',
+  'help.send.2': 'The chat shows a picture of the kolam. Opening it shows the line being drawn.',
+  'help.send.3': '“{button}” puts it where everyone can see it. Only this needs an account.',
+  'help.send.caption': 'What they see in the chat',
+  'help.trouble': 'If something does not work',
+  'help.trouble.line': 'The line stops following my finger',
+  'help.trouble.line.text': 'Your finger has moved off the line. Go back to the yellow dot and carry on from there.',
+  'help.trouble.match': 'The yellow dots do not match my photo',
+  'help.trouble.match.text':
+    'Check the size first: count the dots in the longest row. Then move the markers again. A photo taken from above is easier than one from the side.',
+  'help.trouble.fit': 'My kolam is a different kind',
+  'help.trouble.fit.text':
+    'For now Vaasal knows kolams where the line goes around the dots, on a square of dots or the diamond that goes 1-3-5-3-1. Flowers, lamps and coloured kolams are not there yet.',
+  'help.trouble.gallery': 'The gallery takes time to open',
+  'help.trouble.gallery.text': 'It sleeps when nobody is using it. The first visit can take a few seconds.',
+  'help.trouble.still': 'The examples on this page do not move',
+  'help.trouble.still.text':
+    'Animations are switched off on your phone or computer. Press “{button}” under an example to see it.',
 
   'draw.title': 'Draw a kolam',
   'draw.hint': 'Tap between two dots. The line crosses over, or curls back.',
@@ -217,7 +288,7 @@ const en = {
   'notfound.back': 'Go to the start',
 }
 
-type Key = keyof typeof en
+export type Key = keyof typeof en
 
 const ta: Record<Key, string> = {
   'brand.name': 'வாசல்',
@@ -230,9 +301,6 @@ const ta: Record<Key, string> = {
   'lang.switchLabel': 'இந்தத் தளத்தை ஆங்கிலத்தில் படிக்க',
 
   'home.today': 'இன்றைய கோலம்',
-  'home.follow': 'மஞ்சள் புள்ளியில் விரலை வைத்து, கோட்டைத் தொடர்ந்து செல்லுங்கள்.',
-  'home.what':
-    'கோலம் என்பது தினமும் காலையில் வாசலில் புள்ளிகளைச் சுற்றி அரிசி மாவால் வரையும் ஒரே கோடு. இது இன்றைய கோலம்.',
   'home.send': 'யாருக்காவது அனுப்புங்கள்',
   'home.practise': 'மீண்டும் பயிலுங்கள்',
   'season.margazhi': 'மார்கழி',
@@ -248,6 +316,83 @@ const ta: Record<Key, string> = {
   'home.step3.text': 'சிறந்த கோலத்துக்குத் தொடக்கமும் முடிவும் இல்லை; அது ஒரே கோடு. உங்கள் கோலம் அப்படி இருக்கிறதா என்று வாசல் சொல்லும்.',
   'home.galleryTitle': 'இவற்றில் ஒன்றிலிருந்து தொடங்குங்கள்',
   'home.galleryLink': 'முழுத் தொகுப்பையும் பாருங்கள்',
+
+  'home.title': 'கோலம் போடக் கற்றுக்கொள்ளுங்கள்',
+  'home.what':
+    'தமிழ் வீட்டு வாசலில் தினமும் அரிசி மாவால் போடுவது கோலம். புகைப்படம் முடிந்த கோலத்தைக் காட்டும். கோடு எந்த வழியில் செல்கிறது என்று வாசல் காட்டும்.',
+  'home.follow': 'மஞ்சள் புள்ளியில் விரலை வைத்து, கோட்டைத் தொடருங்கள்.',
+  'home.help': 'எப்படிப் பயன்படுத்துவது',
+  'home.do': 'இங்கே என்ன செய்யலாம்',
+  'home.do.how': 'எப்படி என்று பாருங்கள்',
+  'home.do.learn': 'ஒரு கோலம் கற்கலாம்',
+  'home.do.learn.text':
+    'கை வரையும் அதே வரிசையில், விரலால் கோட்டைத் தொடருங்கள். பழகிய பிறகு நினைவிலிருந்து போடுங்கள்.',
+  'home.do.draw': 'நீங்களே வரையலாம்',
+  'home.do.draw.text':
+    'புள்ளிகளுக்கு நடுவே தொடுங்கள். அது ஒரே தொடர் கோடா என்று வாசல் சொல்லும்; தேவைப்பட்டால் இணைத்தும் தரும்.',
+  'home.do.trace': 'வீட்டு வாசல் கோலத்தைச் சேமிக்கலாம்',
+  'home.do.trace.text':
+    'வீட்டில் போட்ட கோலத்தைப் படம் எடுத்து, அதன் மேல் வரையுங்கள். படம் மட்டுமல்ல, கோடும் உங்களிடம் இருக்கும்; யாரும் பிறகு கற்கலாம்.',
+  'home.do.send': 'யாருக்காவது அனுப்பலாம்',
+  'home.do.send.text':
+    'முழுக் கோலமும் ஓர் இணைப்பில் அடங்கும். அவர்கள் திறந்தால் கோலம் வரையப்படுவதைப் பார்ப்பார்கள். செயலியோ கணக்கோ தேவையில்லை.',
+  'nav.help': 'உதவி',
+  'learn.astray': 'மஞ்சள் புள்ளிக்குத் திரும்புங்கள். கோடு அங்கே காத்திருக்கிறது.',
+  'help.link': 'எப்படி என்று பாருங்கள்',
+  'help.title': 'வாசலை எப்படிப் பயன்படுத்துவது',
+  'help.show': 'காட்டு',
+  'help.who': 'யாருக்காக',
+  'help.who.learn': 'கோலம் கற்கவில்லை, அல்லது மறந்துவிட்டது',
+  'help.who.learn.text': 'தரையில் போட வரும் வரை, விரலால் ஒரு கோலத்தைப் பழகுங்கள்.',
+  'help.who.away': 'வீட்டை விட்டுத் தொலைவில் இருக்கிறீர்கள்',
+  'help.who.away.text': 'வீட்டிலிருந்து அனுப்பும் கோலத்தைத் திறந்து, அது வரையப்படுவதைப் பாருங்கள்.',
+  'help.who.keep': 'வீட்டில் ஒருவர் அழகாகக் கோலம் போடுவார்',
+  'help.who.keep.text': 'படத்தின் மேல் வரைந்து வையுங்கள்; அவர் போடும் முறை தொலைந்து போகாது.',
+  'help.learn.title': 'ஒரு கோலம் கற்க',
+  'help.learn.1':
+    'இன்றைய கோலத்தைத் திறங்கள்; அல்லது தொகுப்பில் ஒன்றைத் தேர்ந்து “{button}” என்பதைத் தொடுங்கள்.',
+  'help.learn.2': 'மஞ்சள் புள்ளியில் விரலை வைத்து, மங்கலான கோட்டின் மேல் நகருங்கள்.',
+  'help.learn.3': 'எப்போது வேண்டுமானாலும் விரலை எடுக்கலாம். மஞ்சள் புள்ளியிலிருந்து தொடருங்கள்.',
+  'help.learn.4': 'எளிதாக வந்த பிறகு “{button}” என்பதைத் தேர்ந்தெடுங்கள்.',
+  'help.learn.caption': 'கை அடுத்து எங்கே செல்லும் என்பதை மஞ்சள் புள்ளி காட்டும்',
+  'help.learn.go': 'இன்றைய கோலத்தைக் கற்க',
+  'help.draw.title': 'நீங்களே வரைய',
+  'help.draw.1':
+    'வரையும் பக்கத்தைத் திறந்து, “{button}” என்பதைத் தொட்டு வெறும் புள்ளிகளுடன் தொடங்குங்கள்.',
+  'help.draw.2':
+    'இரண்டு புள்ளிகளுக்கு நடுவே தொடுங்கள். கோடு அங்கே குறுக்கே கடந்து, இரண்டு வளையங்கள் ஒன்றாகும். மீண்டும் தொட்டால் பழையபடி ஆகும்.',
+  'help.draw.3':
+    'எத்தனை கோடுகள் உள்ளன என்று பக்கத்தில் உள்ள பெட்டி சொல்லும். உதவி வேண்டுமானால் “{button}” என்பதைத் தொடுங்கள்.',
+  'help.draw.4':
+    '“{label}” நீங்கள் தொடுவதை மற்ற பக்கங்களிலும் செய்யும். ஓர் இடத்தை மட்டும் மாற்ற “{button}” என்பதைத் தேர்ந்தெடுங்கள்.',
+  'help.trace.title': 'படத்திலிருந்து கோலத்தைச் சேமிக்க',
+  'help.trace.1': 'நல்ல வெளிச்சத்தில், முழுக் கோலமும் தெரியும்படி படம் எடுங்கள்.',
+  'help.trace.2': 'வரையும் பக்கத்தைத் திறந்து, “{button}” என்பதைத் தொட்டுப் படத்தைத் தேர்ந்தெடுங்கள்.',
+  'help.trace.3': 'படத்தில் உள்ள அதே எண்ணிக்கையில் புள்ளிகள் வரும் வரை அமைப்பையும் அளவையும் மாற்றுங்கள்.',
+  'help.trace.4': 'நான்கு குறிகளையும் ஓரப் புள்ளிகள் மேல் இழுத்து வைத்து, “{button}” என்பதைத் தொடுங்கள்.',
+  'help.trace.5': 'படத்தில் கோடு குறுக்கே கடக்கும் இடங்களில் எல்லாம் தொடுங்கள்.',
+  'help.trace.caption1': 'நான்கு குறிகளை ஓரப் புள்ளிகள் மேல் வையுங்கள்',
+  'help.trace.caption2': 'பிறகு கோடு கடக்கும் இடங்களில் தொடுங்கள்',
+  'help.trace.go': 'படத்திலிருந்து வரையத் திறக்க',
+  'help.send.title': 'அனுப்ப, அல்லது எல்லோருக்கும் காட்ட',
+  'help.send.1': 'எந்தக் கோலத்தையும் திறந்து “{a}” அல்லது “{b}” என்பதைத் தொடுங்கள்.',
+  'help.send.2': 'அனுப்பிய இடத்தில் கோலத்தின் படம் தெரியும். திறந்தால் கோடு வரையப்படுவதைப் பார்க்கலாம்.',
+  'help.send.3': '“{button}” என்பது எல்லோரும் பார்க்கும் இடத்தில் வைக்கும். இதற்கு மட்டுமே கணக்கு தேவை.',
+  'help.send.caption': 'அவர்களுக்கு இப்படித் தெரியும்',
+  'help.trouble': 'ஏதாவது வேலை செய்யவில்லை என்றால்',
+  'help.trouble.line': 'கோடு என் விரலைத் தொடரவில்லை',
+  'help.trouble.line.text': 'விரல் கோட்டை விட்டு விலகிவிட்டது. மஞ்சள் புள்ளிக்குத் திரும்பி, அங்கிருந்து தொடருங்கள்.',
+  'help.trouble.match': 'மஞ்சள் புள்ளிகள் என் படத்தோடு பொருந்தவில்லை',
+  'help.trouble.match.text':
+    'முதலில் அளவைப் பாருங்கள்: நீளமான வரிசையில் எத்தனை புள்ளிகள் என்று எண்ணுங்கள். பிறகு குறிகளை மீண்டும் வையுங்கள். பக்கத்திலிருந்து எடுத்த படத்தைவிட மேலிருந்து எடுத்த படம் எளிது.',
+  'help.trouble.fit': 'என் கோலம் வேறு வகை',
+  'help.trouble.fit.text':
+    'இப்போதைக்கு, கோடு புள்ளிகளைச் சுற்றிச் செல்லும் கோலங்கள் மட்டுமே உள்ளன: சதுரப் புள்ளிகள், அல்லது 1-3-5-3-1 அமைப்பு. பூ, விளக்கு, வண்ணக் கோலங்கள் இன்னும் இல்லை.',
+  'help.trouble.gallery': 'தொகுப்பு திறக்க நேரம் ஆகிறது',
+  'help.trouble.gallery.text': 'யாரும் பயன்படுத்தாதபோது அது உறங்கும். முதல் முறை சில விநாடிகள் ஆகலாம்.',
+  'help.trouble.still': 'இந்தப் பக்கத்தில் உள்ள எடுத்துக்காட்டுகள் நகரவில்லை',
+  'help.trouble.still.text':
+    'உங்கள் கைபேசியிலோ கணினியிலோ அசைவுகள் நிறுத்தப்பட்டுள்ளன. எடுத்துக்காட்டின் கீழ் உள்ள “{button}” என்பதைத் தொடுங்கள்.',
 
   'draw.title': 'கோலம் போடுங்கள்',
   'draw.hint': 'இரண்டு புள்ளிகளுக்கு நடுவே தொடுங்கள். கோடு குறுக்கே கடக்கும், அல்லது வளைந்து திரும்பும்.',

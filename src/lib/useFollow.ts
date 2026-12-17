@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { GRAB, advance, buildTrack, isDone, liftToNext, loopAt, stepBack, stepForward } from '../kolam/follow'
 import type { Pt } from '../kolam/follow'
@@ -7,6 +7,9 @@ import type { Kolam } from '../kolam/grid'
 /** full: the whole line shows faintly. next: only a little ahead. none: from memory. */
 export type Help = 'full' | 'next' | 'none'
 export const HELPS: Help[] = ['full', 'next', 'none']
+
+/** How far from the yellow dot a finger can drift before it is told to come back. */
+const ASTRAY = 0.95
 
 /**
  * Drawing a kolam by following its line with a finger (or a mouse).
@@ -18,9 +21,18 @@ export function useFollow(kolam: Kolam) {
   const [index, setIndex] = useState(0)
   const [holding, setHolding] = useState(false)
   const [seconds, setSeconds] = useState<number | null>(null)
+  const [astray, setAstray] = useState(false)
+  const [missed, setMissed] = useState(false)
   const at = useRef(0)
   const finger = useRef(false)
   const startedAt = useRef<number | null>(null)
+
+  // A tap away from the yellow dot: point at the dot for a moment.
+  useEffect(() => {
+    if (!missed) return
+    const timer = setTimeout(() => setMissed(false), 2400)
+    return () => clearTimeout(timer)
+  }, [missed])
 
   const done = isDone(track, index)
   // At the end of a loop the hand lifts: the next place to start is the next loop.
@@ -49,12 +61,14 @@ export function useFollow(kolam: Kolam) {
     setIndex(0)
     setHolding(false)
     setSeconds(null)
+    setAstray(false)
+    setMissed(false)
   }
 
-  const toBoard = (event: PointerEvent<SVGRectElement>): Pt | null => {
-    const ctm = event.currentTarget.ownerSVGElement?.getScreenCTM()
+  const toBoard = (target: SVGElement, x: number, y: number): Pt | null => {
+    const ctm = target.ownerSVGElement?.getScreenCTM()
     if (!ctm) return null
-    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+    const p = new DOMPoint(x, y).matrixTransform(ctm.inverse())
     return [p.x, p.y]
   }
 
@@ -70,9 +84,9 @@ export function useFollow(kolam: Kolam) {
     }
   }
 
-  const onPointerDown = (event: PointerEvent<SVGRectElement>) => {
+  const onPointerDown = (event: PointerEvent<SVGElement>) => {
     if (isDone(track, at.current)) return
-    const p = toBoard(event)
+    const p = toBoard(event.currentTarget, event.clientX, event.clientY)
     if (!p) return
     const start = track.points[liftToNext(track, at.current)]
     if (Math.hypot(p[0] - start[0], p[1] - start[1]) > GRAB) return
@@ -84,18 +98,31 @@ export function useFollow(kolam: Kolam) {
     }
     finger.current = true
     setHolding(true)
+    setMissed(false)
     follow(p)
   }
 
-  const onPointerMove = (event: PointerEvent<SVGRectElement>) => {
+  const onPointerMove = (event: PointerEvent<SVGElement>) => {
     if (!finger.current) return
-    const p = toBoard(event)
-    if (p) follow(p)
+    // A quick finger moves a long way between two frames. The browser keeps
+    // the places in between, and the line needs them to keep up.
+    const between = event.nativeEvent.getCoalescedEvents?.() ?? []
+    let p: Pt | null = null
+    for (const e of between.length ? between : [event.nativeEvent]) {
+      if (!finger.current) return
+      p = toBoard(event.currentTarget, e.clientX, e.clientY)
+      if (p) follow(p)
+    }
+    if (p && finger.current) {
+      const here = track.points[at.current]
+      setAstray(Math.hypot(p[0] - here[0], p[1] - here[1]) > ASTRAY)
+    }
   }
 
   const onPointerUp = () => {
     finger.current = false
     setHolding(false)
+    setAstray(false)
   }
 
   return {
@@ -110,6 +137,10 @@ export function useFollow(kolam: Kolam) {
     current,
     done,
     holding,
+    /** True while the finger is down but has left the line. */
+    astray: holding && astray,
+    /** True for a moment after a tap that was not on the yellow dot. */
+    missed,
     /** How long the whole kolam took, once it is done. */
     seconds,
     /** 0 to 1: how much of the line is drawn. */
@@ -117,7 +148,10 @@ export function useFollow(kolam: Kolam) {
     restart,
     forward: () => goTo(stepForward(track, at.current)),
     back: () => goTo(stepBack(track, at.current)),
-    pad: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
+    /** For the patch around the yellow dot, where a stroke begins. */
+    grab: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
+    /** For the rest of the board. A swipe there scrolls the page as usual. */
+    miss: () => setMissed(true),
   }
 }
 

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { GRAB } from '../kolam/follow'
 import type { Track } from '../kolam/follow'
 import type { Kolam } from '../kolam/grid'
 import type { Follow, Help } from '../lib/useFollow'
@@ -29,7 +30,7 @@ interface Props {
  * way ahead as the help level allows.
  */
 export function FollowBoard({ kolam, follow, help, showWay = false, label, doneLabel }: Props) {
-  const { track, index, head, current, holding } = follow
+  const { track, index, head, current, holding, astray, missed } = follow
   const full = useMemo(() => track.loops.map((l) => line(track, l.first, l.last)), [track])
 
   if (follow.done) return <KolamSvg kolam={kolam} label={doneLabel} />
@@ -49,9 +50,13 @@ export function FollowBoard({ kolam, follow, help, showWay = false, label, doneL
           <polyline key={i} className="learn-done" points={line(track, l.first, index)} />
         ) : null,
       )}
-      {!holding && <circle className="learn-pulse" cx={at[0]} cy={at[1]} r={0.2} />}
+      {(!holding || astray) && (
+        <circle className={astray || missed ? 'learn-pulse is-calling' : 'learn-pulse'} cx={at[0]} cy={at[1]} r={0.2} />
+      )}
       <circle className="learn-head" cx={at[0]} cy={at[1]} r={holding ? 0.075 : 0.11} />
-      <rect className="learn-pad" {...box} {...follow.pad} />
+      <rect className="learn-pad" {...box} onClick={follow.miss} />
+      {/* Only this patch holds the finger. Anywhere else on the board, a swipe scrolls the page. */}
+      <circle className="learn-grab" cx={at[0]} cy={at[1]} r={GRAB} {...follow.grab} />
     </KolamSvg>
   )
 }

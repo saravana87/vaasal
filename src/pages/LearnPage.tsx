@@ -46,7 +46,13 @@ function Practice({ kolam, code }: { kolam: Kolam; code: string }) {
         </div>
         <div className="stripes" aria-hidden="true" />
         <p className="hint" role="status">
-          {done ? t('learn.onFloor') : follow.lifted ? t('learn.nextLoop') : t('learn.lead')}
+          {done
+            ? t('learn.onFloor')
+            : follow.astray || follow.missed
+              ? t('learn.astray')
+              : follow.lifted
+                ? t('learn.nextLoop')
+                : t('learn.lead')}
         </p>
       </div>
 

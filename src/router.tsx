@@ -24,13 +24,13 @@ export function RouterProvider({ children, initialPath }: { children: ReactNode;
   }, [])
 
   const navigate = useCallback<Router['navigate']>((to, opts) => {
-    if (to === window.location.pathname) return
+    if (to === window.location.pathname + window.location.hash) return
     if (opts?.replace) window.history.replaceState(null, '', to)
     else {
       window.history.pushState(null, '', to)
       window.scrollTo(0, 0)
     }
-    setPath(to)
+    setPath(window.location.pathname)
   }, [])
 
   const value = useMemo(() => ({ path, navigate }), [path, navigate])

@@ -10,7 +10,7 @@ import { renderToString } from 'react-dom/server'
 import App from './App'
 
 /** The pages written out as real HTML when the site is built. */
-export const STATIC_PAGES = ['/', '/about', '/gallery'] as const
+export const STATIC_PAGES = ['/', '/help', '/about', '/gallery'] as const
 
 export function render(path: string): string {
   return renderToString(<App path={path} />)

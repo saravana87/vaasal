@@ -37,6 +37,8 @@ Built for the AWS "Amplify Your Ideas" competition, category
 - **Gallery.** Anyone can read the public wall. To put a kolam on it you make an
   account, give the name to show, and can mark it as one you saw on a real
   doorstep. You can take your own kolams down again.
+- **Help.** What each thing is for and how to do it, with moving examples drawn by
+  the same engine, at `/help`.
 - **English and Tamil.**
 
 Drawing, the one-line check, learning and playback run in the browser and need
@@ -82,7 +84,7 @@ gradients or rounded corners. All of it is in `src/index.css`.
 
 ### Readable without JavaScript
 
-`npm run build` also writes the home, about and gallery pages out as real HTML
+`npm run build` also writes the home, help, about and gallery pages out as real HTML
 (`src/entry-server.tsx`, `scripts/prerender.mjs`), so a search engine, a link
 preview or an automated reader gets the words, the links and the kolams
 without running any script. The studio and practice addresses are served

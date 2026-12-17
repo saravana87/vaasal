@@ -5,6 +5,7 @@ import { SessionProvider } from './lib/session'
 import { AboutPage } from './pages/AboutPage'
 import { DrawPage } from './pages/DrawPage'
 import { GalleryPage } from './pages/GalleryPage'
+import { HelpPage } from './pages/HelpPage'
 import { HomePage } from './pages/HomePage'
 import { LearnPage } from './pages/LearnPage'
 import { PublishPage } from './pages/PublishPage'
@@ -33,7 +34,7 @@ function Header() {
             {t('nav.draw')}
           </Link>
           <Link to="/gallery">{t('nav.gallery')}</Link>
-          <Link to="/about">{t('nav.about')}</Link>
+          <Link to="/help">{t('nav.help')}</Link>
         </nav>
         <button
           type="button"
@@ -63,6 +64,7 @@ function Routes() {
   const publish = matchPath('/publish/:code', path)
   if (publish) return <PublishPage code={publish.code} />
   if (path === '/gallery') return <GalleryPage />
+  if (path === '/help') return <HelpPage />
   if (path === '/about') return <AboutPage />
   return (
     <main className="shell prose">
@@ -84,6 +86,9 @@ function Footer() {
       <div className="shell foot-bar">
         <span>
           {t('footer.line')}{' '}
+          <Link className="text-link" to="/about">
+            {t('nav.about')}
+          </Link>{' '}
           <a className="text-link" href={REPO_URL}>
             {t('footer.code')}
           </a>

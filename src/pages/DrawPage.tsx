@@ -220,7 +220,15 @@ export function DrawPage({ code }: { code?: string }) {
           </div>
         )}
         <div className="stripes" aria-hidden="true" />
-        <p className="hint">{aligning ? placeMarkers : tracing ? t('photo.traceHint') : t('draw.hint')}</p>
+        <p className="hint">
+          {aligning ? placeMarkers : tracing ? t('photo.traceHint') : t('draw.hint')}{' '}
+          {/* Not while a photo is on the board: leaving the page would lose it. */}
+          {!trace.photo && (
+            <Link to="/help#draw" className="text-link">
+              {t('help.link')}
+            </Link>
+          )}
+        </p>
       </div>
 
       <div className="studio-panel">
@@ -253,6 +261,49 @@ export function DrawPage({ code }: { code?: string }) {
               </button>
             )}
           </>
+        )}
+
+        {!aligning && (
+          <div className="field">
+            <span className="field-label">{t('photo.title')}</span>
+            {tracing ? (
+              <>
+                <label className="range-row">
+                  <span>{t('photo.opacity')}</span>
+                  <input
+                    type="range"
+                    className="scrub"
+                    min={0.15}
+                    max={1}
+                    step={0.05}
+                    value={trace.strength}
+                    onChange={(event) => trace.setStrength(Number(event.target.value))}
+                  />
+                </label>
+                <div className="button-row">
+                  <button type="button" className="btn" onClick={trace.realign}>
+                    {t('photo.realign')}
+                  </button>
+                  <button type="button" className="btn" onClick={trace.remove}>
+                    {t('photo.remove')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label className="btn btn-wide file-button">
+                  {t('photo.pick')}
+                  <input type="file" accept="image/*" onChange={(event) => void onPhoto(event)} />
+                </label>
+                <span className="form-help">{t('photo.private')}</span>
+                {trace.failed && (
+                  <p className="form-error" role="alert">
+                    {t('photo.bad')}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         )}
 
         <div className="field">
@@ -338,47 +389,6 @@ export function DrawPage({ code }: { code?: string }) {
               <Link to={`/learn/${current}`} className="btn">
                 {t('learn.open')}
               </Link>
-            </div>
-
-            <div className="field">
-              <span className="field-label">{t('photo.title')}</span>
-              {tracing ? (
-                <>
-                  <label className="range-row">
-                    <span>{t('photo.opacity')}</span>
-                    <input
-                      type="range"
-                      className="scrub"
-                      min={0.15}
-                      max={1}
-                      step={0.05}
-                      value={trace.strength}
-                      onChange={(event) => trace.setStrength(Number(event.target.value))}
-                    />
-                  </label>
-                  <div className="button-row">
-                    <button type="button" className="btn" onClick={trace.realign}>
-                      {t('photo.realign')}
-                    </button>
-                    <button type="button" className="btn" onClick={trace.remove}>
-                      {t('photo.remove')}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <label className="btn btn-wide file-button">
-                    {t('photo.pick')}
-                    <input type="file" accept="image/*" onChange={(event) => void onPhoto(event)} />
-                  </label>
-                  <span className="form-help">{t('photo.private')}</span>
-                  {trace.failed && (
-                    <p className="form-error" role="alert">
-                      {t('photo.bad')}
-                    </p>
-                  )}
-                </>
-              )}
             </div>
 
             <div className="field">

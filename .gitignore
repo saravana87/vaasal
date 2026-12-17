@@ -12,6 +12,7 @@ dist
 dist-ssr
 dist-server
 /.amplify/
+/.amplify.staging-*/
 *.local
 
 # Editor directories and files
