@@ -40,7 +40,7 @@ function toDataUrl(pixels: Pixels): string {
 }
 
 /** Opens a picture file and shrinks it. The file itself is not kept. */
-async function readPhoto(file: File): Promise<Photo> {
+async function readPhoto(file: Blob): Promise<Photo> {
   const source = URL.createObjectURL(file)
   try {
     const img = new Image()
@@ -78,17 +78,25 @@ export function usePhotoTrace(grid: Grid) {
   const [strength, setStrength] = useState(0.65)
   const [failed, setFailed] = useState(false)
   const [flat, setFlat] = useState<FlatPhoto | null>(null)
+  const [sample, setSample] = useState(false)
   const kind = useRef(grid.kind)
 
+  /**
+   * Opens a photo for tracing. `onGrid` is the grid it will be traced on when
+   * the page is changing grid at the same moment. `isSample` marks our
+   * practice picture, which is not a kolam from a real door.
+   */
   const load = useCallback(
-    async (file: File): Promise<boolean> => {
+    async (file: Blob, onGrid: Grid = grid, isSample = false): Promise<boolean> => {
       setFailed(false)
       try {
         const next = await readPhoto(file)
+        kind.current = onGrid.kind
         setPhoto(next)
-        setCorners(defaultCorners(grid, next.width, next.height))
+        setCorners(defaultCorners(onGrid, next.width, next.height))
         setPhase('align')
         setFlat(null)
+        setSample(isSample)
         return true
       } catch {
         setFailed(true)
@@ -104,6 +112,7 @@ export function usePhotoTrace(grid: Grid) {
     setFlat(null)
     setPhase('align')
     setFailed(false)
+    setSample(false)
   }, [])
 
   // The markers mean corners on a square and tips on a diamond, so a change of
@@ -141,6 +150,8 @@ export function usePhotoTrace(grid: Grid) {
     dots,
     usable,
     failed,
+    /** The photo is our practice picture, not a kolam from a real door. */
+    sample,
     strength,
     setStrength,
     load,

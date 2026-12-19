@@ -113,6 +113,7 @@ export function HelpPage() {
           t('help.trace.3'),
           t('help.trace.4', { button: t('photo.confirm') }),
           t('help.trace.5'),
+          t('help.trace.none', { button: t('photo.sample') }),
         ]}
         demo={<TraceDemo />}
         action={

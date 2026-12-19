@@ -12,6 +12,7 @@ import type { Grid, Kolam, ShapeKind } from '../kolam/grid'
 import { makeOneStroke, randomKolam } from '../kolam/solver'
 import { SYMS, orbit, symAllowed } from '../kolam/symmetry'
 import type { Sym } from '../kolam/symmetry'
+import { SAMPLE } from '../lib/sample'
 import { usePhotoTrace } from '../lib/usePhotoTrace'
 import { usePlayer } from '../lib/usePlayer'
 import { Link, useRouter } from '../router'
@@ -71,14 +72,15 @@ export function DrawPage({ code }: { code?: string }) {
 
   // A kolam traced from a photo was seen on a real doorstep. Remember that for
   // this visit, so the "add to the gallery" page can tick the box for you.
+  // Our sample picture is not a real doorstep, so it never counts as one.
   useEffect(() => {
-    if (!tracing) return
+    if (!tracing || trace.sample) return
     try {
       sessionStorage.setItem('vaasal.traced', current)
     } catch {
       // Storage can be blocked; the box is simply left for the person to tick.
     }
-  }, [tracing, current])
+  }, [tracing, trace.sample, current])
 
   const commit = useCallback(
     (next: Kolam, message: string | null = null) => {
@@ -116,6 +118,23 @@ export function DrawPage({ code }: { code?: string }) {
     event.target.value = '' // so the same photo can be chosen again
     if (!file) return
     if (await trace.load(file)) commit(emptyKolam(grid))
+  }
+
+  // For anyone with no kolam near them: our practice picture, on the grid it needs.
+  const trySample = async () => {
+    const onGrid = grid.kind === SAMPLE.kind && grid.w === SAMPLE.size ? grid : makeGrid(SAMPLE.kind, SAMPLE.size)
+    let picture: Blob
+    try {
+      const response = await fetch(SAMPLE.url)
+      if (!response.ok) throw new Error(String(response.status))
+      picture = await response.blob()
+    } catch {
+      setNote(t('photo.sampleBad'))
+      return
+    }
+    if (!(await trace.load(picture, onGrid, true))) return
+    if (!symAllowed(onGrid, sym)) setSym('quad')
+    commit(emptyKolam(onGrid))
   }
 
   const kind = grid.kind === 'diamond' ? 'diamond' : 'square'
@@ -296,6 +315,10 @@ export function DrawPage({ code }: { code?: string }) {
                   <input type="file" accept="image/*" onChange={(event) => void onPhoto(event)} />
                 </label>
                 <span className="form-help">{t('photo.private')}</span>
+                <button type="button" className="btn btn-wide" onClick={() => void trySample()}>
+                  {t('photo.sample')}
+                </button>
+                <span className="form-help">{t('photo.sampleHelp')}</span>
                 {trace.failed && (
                   <p className="form-error" role="alert">
                     {t('photo.bad')}
