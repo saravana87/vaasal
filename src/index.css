@@ -115,6 +115,14 @@ a {
 .muted {
   color: var(--ash);
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .eyebrow {
   font-weight: 800;
@@ -264,7 +272,19 @@ a {
   display: none;
 }
 
+/* A board being drawn on: a finger here draws, and never scrolls the page. */
+.ground.holds-finger {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* The gaps you tap in the studio */
+
+.gap-pad {
+  fill: transparent;
+}
 
 .gap-hit {
   fill: transparent;
@@ -806,6 +826,39 @@ a {
 :lang(ta) .panel-title {
   font-size: clamp(1.6rem, 3.2vw, 2.2rem);
 }
+
+/* The Draw page: its options and the photo steps come before the board on a
+   phone, and sit beside it on a wide screen. */
+.draw {
+  grid-template-areas:
+    'stage top'
+    'stage panel';
+  grid-template-rows: auto 1fr;
+}
+.draw .studio-stage {
+  grid-area: stage;
+}
+.draw .studio-panel {
+  grid-area: panel;
+}
+.studio-top {
+  grid-area: top;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.options,
+.guide-options {
+  display: grid;
+  gap: 14px;
+}
+.options .btn {
+  justify-self: start;
+}
+.options-toggle {
+  display: none;
+}
+
 .facts {
   font-weight: 800;
 }
@@ -925,12 +978,80 @@ a {
 .aligner-marker:hover .aligner-ring {
   stroke: var(--turmeric);
 }
-.photo-steps {
-  margin: 4px 0 0;
-  padding-left: 1.2em;
+
+/* One step of tracing a photo: what to do, what you will see, and the way on */
+
+.guide {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border: var(--rule) solid var(--ink);
+  outline: none;
+  scroll-margin-top: 8px;
 }
+.guide-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guide-count {
+  flex: none;
+  font-weight: 800;
+  color: var(--kaavi);
+}
+.guide-marks {
+  display: flex;
+  gap: 4px;
+}
+.guide-marks i {
+  flex: 1;
+  height: 6px;
+  background: var(--lime-dim);
+}
+.guide-marks i.is-reached {
+  background: var(--kaavi);
+}
+.guide-title {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+:lang(ta) .guide-title {
+  font-size: 1.25rem;
+}
+.guide-expect {
+  padding-left: 10px;
+  border-left: 4px solid var(--turmeric);
+}
+.guide .button-row {
+  margin-top: 4px;
+}
+.options .field,
+.guide-options .field,
+.guide-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.guide-options {
+  gap: 8px;
+}
+.options .stepper output,
+.guide-options .stepper output {
+  min-width: 5em;
+}
+.guide-done {
+  scroll-margin-top: 8px;
+}
+.guide-done .btn {
+  padding: 8px 14px;
+}
+.guide-range .scrub {
+  flex: 1 1 120px;
+  width: auto;
+}
+
 .ground.is-tracing {
   background: var(--ink);
 }
@@ -971,7 +1092,6 @@ a {
 .learn-pad {
   fill: transparent;
 }
-/* Only here does a touch draw. Elsewhere on the board it scrolls the page. */
 .learn-grab {
   fill: transparent;
   touch-action: none;
@@ -1228,6 +1348,50 @@ html.wait #root {
   .studio {
     grid-template-columns: 1fr;
   }
+  .draw {
+    grid-template-areas: 'top' 'stage' 'panel';
+    grid-template-rows: none;
+    gap: 14px;
+  }
+  .options-toggle {
+    display: inline-flex;
+  }
+  .options {
+    display: none;
+  }
+  .options.is-open {
+    display: grid;
+    padding: 12px 14px 14px;
+    border: var(--rule) solid var(--ink);
+  }
+  /* The words, the photo and the way on should fit one screen. */
+  .guide {
+    gap: 7px;
+    padding: 10px 12px 12px;
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+  .guide-title {
+    font-size: 1.3rem;
+  }
+  :lang(ta) .guide-title {
+    font-size: 1.1rem;
+  }
+  .guide .btn {
+    padding: 8px 14px;
+  }
+  .draw .aligner {
+    max-height: 50svh;
+  }
+  .draw .is-counting .aligner {
+    max-height: 40svh;
+  }
+  .is-guided .studio-stage {
+    max-width: min(100%, 48svh);
+  }
+  .is-guided .studio-stage:has(.photo-stage) {
+    max-width: 100%;
+  }
   .steps {
     grid-template-columns: 1fr;
   }
@@ -1263,6 +1427,11 @@ html.wait #root {
   }
   .nav-blocks a:first-child {
     border-left: 0;
+  }
+  /* The Tamil names are longer, and all four must fit a narrow phone. */
+  :lang(ta) .nav-blocks a {
+    flex: 1 1 auto;
+    font-size: clamp(0.78rem, 4vw, 1rem);
   }
   .topbar {
     min-height: 52px;

@@ -24,8 +24,12 @@ export interface FlatPhoto {
   height: number
 }
 
-/** align: placing the four markers. trace: drawing over the straightened photo. */
-export type TracePhase = 'align' | 'trace'
+/**
+ * dots: choosing the layout that matches the photo. align: placing the four
+ * markers. trace: drawing over the straightened photo. done: the photo is put
+ * aside, but kept in case there is something left to fix.
+ */
+export type TracePhase = 'dots' | 'align' | 'trace' | 'done'
 
 function toDataUrl(pixels: Pixels): string {
   const canvas = document.createElement('canvas')
@@ -74,9 +78,10 @@ async function readPhoto(file: Blob): Promise<Photo> {
 export function usePhotoTrace(grid: Grid) {
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [corners, setCorners] = useState<Pt[]>([])
-  const [phase, setPhase] = useState<TracePhase>('align')
+  const [phase, setPhase] = useState<TracePhase>('dots')
   const [strength, setStrength] = useState(0.65)
   const [failed, setFailed] = useState(false)
+  const [opening, setOpening] = useState(false)
   const [flat, setFlat] = useState<FlatPhoto | null>(null)
   const [sample, setSample] = useState(false)
   const kind = useRef(grid.kind)
@@ -89,18 +94,21 @@ export function usePhotoTrace(grid: Grid) {
   const load = useCallback(
     async (file: Blob, onGrid: Grid = grid, isSample = false): Promise<boolean> => {
       setFailed(false)
+      setOpening(true)
       try {
         const next = await readPhoto(file)
         kind.current = onGrid.kind
         setPhoto(next)
         setCorners(defaultCorners(onGrid, next.width, next.height))
-        setPhase('align')
+        setPhase('dots')
         setFlat(null)
         setSample(isSample)
         return true
       } catch {
         setFailed(true)
         return false
+      } finally {
+        setOpening(false)
       }
     },
     [grid],
@@ -110,7 +118,7 @@ export function usePhotoTrace(grid: Grid) {
     setPhoto(null)
     setCorners([])
     setFlat(null)
-    setPhase('align')
+    setPhase('dots')
     setFailed(false)
     setSample(false)
   }, [])
@@ -122,7 +130,7 @@ export function usePhotoTrace(grid: Grid) {
     kind.current = grid.kind
     if (!photo) return
     setCorners(defaultCorners(grid, photo.width, photo.height))
-    setPhase('align')
+    setPhase((was) => (was === 'dots' ? was : 'align'))
   }, [grid, photo])
 
   const usable = photo !== null && cornersUsable(grid, corners)
@@ -150,14 +158,15 @@ export function usePhotoTrace(grid: Grid) {
     dots,
     usable,
     failed,
+    /** A photo is being read. A big one takes a moment on a phone. */
+    opening,
     /** The photo is our practice picture, not a kolam from a real door. */
     sample,
     strength,
     setStrength,
     load,
     remove,
-    startTracing: useCallback(() => setPhase('trace'), []),
-    realign: useCallback(() => setPhase('align'), []),
+    goTo: setPhase,
   }
 }
 

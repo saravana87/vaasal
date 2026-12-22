@@ -80,7 +80,8 @@ export function HomePage() {
             </div>
           </div>
           <div className="doorway-board">
-            <div className="ground">
+            {/* Someone only passing by can still scroll here. Once the line is begun, the board holds the finger. */}
+            <div className={follow.index > 0 && !done ? 'ground holds-finger' : 'ground'}>
               <FollowBoard
                 kolam={today}
                 follow={follow}

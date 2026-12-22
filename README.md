@@ -16,14 +16,16 @@ Built for the AWS "Amplify Your Ideas" competition, category
 
 ## What it does
 
-- **Draw.** Tap the gap between two dots. The line either crosses over or curls
-  back around its dot. Symmetry modes change the matching gaps for you.
+- **Draw.** Tap the gap between two dots, or slide a finger across several. The
+  line either crosses over or curls back around its dot. Symmetry modes change
+  the matching gaps for you.
 - **One-line check.** The best kolams are a single line with no beginning and no
   end. Vaasal counts the separate lines as you draw, colours each one, and can
   join them into one with the fewest changes it can find.
 - **Trace from a photo.** Photograph a kolam on a real doorstep, drag four
   markers onto its outer dots, and the photo is straightened under the dot grid
-  so you can tap its crossings in. The photo never leaves the phone.
+  so you can tap its crossings in. Four short steps say what to do and what you
+  will see. The photo never leaves the phone.
 - **Watch it drawn.** Any kolam can be played back the way a hand would draw it,
   slowed down, paused, or scrubbed back and forth.
 - **Learn it.** Follow the line with your finger from the yellow dot. The line
@@ -60,6 +62,7 @@ crossing or curl. Everything else is worked out from those bits.
 | `src/kolam/codec.ts` | Kolam to link code and back |
 | `src/kolam/daily.ts` | The kolam of the day |
 | `src/kolam/follow.ts` | Following the line with a finger: where you are, and how far a touch can pull you |
+| `src/kolam/stroke.ts` | Drawing with a finger: which gaps a tap or a slide passes over |
 | `src/lib/homography.ts` | The four-point transform that straightens a photo taken at an angle |
 | `src/lib/photoTrace.ts` | Lays the dot grid over a photo and redraws the photo flat underneath it |
 

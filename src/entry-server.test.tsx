@@ -41,6 +41,15 @@ describe('pages built ahead of time', () => {
     expect(html).toContain('href="https://github.com/saravana87/vaasal"')
   })
 
+  it('the draw page puts its options before the board, and its boards hold the finger', () => {
+    const html = render('/draw/d5-vb0')
+    expect(html.indexOf('Trace a kolam from a photo')).toBeGreaterThan(0)
+    expect(html.indexOf('id="draw-options"')).toBeLessThan(html.indexOf('class="gaps"'))
+    // Without this a finger drawing on an Android phone scrolls the page instead.
+    expect(html).toContain('ground holds-finger')
+    expect(render('/learn/d5-vb0')).toContain('ground holds-finger')
+  })
+
   it('the gallery page lists the starter patterns as links', () => {
     const html = render('/gallery')
     expect(html).toContain('Starter patterns')

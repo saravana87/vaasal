@@ -34,7 +34,7 @@ function Practice({ kolam, code }: { kolam: Kolam; code: string }) {
   return (
     <main className="shell studio learn">
       <div className="studio-stage">
-        <div className="ground">
+        <div className={done ? 'ground' : 'ground holds-finger'}>
           <FollowBoard
             kolam={kolam}
             follow={follow}

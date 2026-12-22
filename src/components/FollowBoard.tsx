@@ -54,9 +54,11 @@ export function FollowBoard({ kolam, follow, help, showWay = false, label, doneL
         <circle className={astray || missed ? 'learn-pulse is-calling' : 'learn-pulse'} cx={at[0]} cy={at[1]} r={0.2} />
       )}
       <circle className="learn-head" cx={at[0]} cy={at[1]} r={holding ? 0.075 : 0.11} />
-      <rect className="learn-pad" {...box} onClick={follow.miss} />
-      {/* Only this patch holds the finger. Anywhere else on the board, a swipe scrolls the page. */}
-      <circle className="learn-grab" cx={at[0]} cy={at[1]} r={GRAB} {...follow.grab} />
+      <g {...follow.touch}>
+        <rect className="learn-pad" {...box} />
+        {/* A touch here always draws. Whether the rest of the board scrolls the page is up to the page. */}
+        <circle className="learn-grab" cx={at[0]} cy={at[1]} r={GRAB} />
+      </g>
     </KolamSvg>
   )
 }

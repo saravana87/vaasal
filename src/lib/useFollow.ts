@@ -3,6 +3,7 @@ import type { PointerEvent } from 'react'
 import { GRAB, advance, buildTrack, isDone, liftToNext, loopAt, stepBack, stepForward } from '../kolam/follow'
 import type { Pt } from '../kolam/follow'
 import type { Kolam } from '../kolam/grid'
+import { boardPoint, pathOf } from './boardPoint'
 
 /** full: the whole line shows faintly. next: only a little ahead. none: from memory. */
 export type Help = 'full' | 'next' | 'none'
@@ -10,6 +11,8 @@ export const HELPS: Help[] = ['full', 'next', 'none']
 
 /** How far from the yellow dot a finger can drift before it is told to come back. */
 const ASTRAY = 0.95
+/** How far a finger can slide without having met the yellow dot before it is shown where the dot is. */
+const LOST = 0.6
 
 /**
  * Drawing a kolam by following its line with a finger (or a mouse).
@@ -25,9 +28,11 @@ export function useFollow(kolam: Kolam) {
   const [missed, setMissed] = useState(false)
   const at = useRef(0)
   const finger = useRef(false)
+  /** A finger that came down away from the yellow dot: where. Sliding onto the dot picks the line up. */
+  const looking = useRef<Pt | null>(null)
   const startedAt = useRef<number | null>(null)
 
-  // A tap away from the yellow dot: point at the dot for a moment.
+  // A touch that did not find the yellow dot: point at the dot for a moment.
   useEffect(() => {
     if (!missed) return
     const timer = setTimeout(() => setMissed(false), 2400)
@@ -58,18 +63,12 @@ export function useFollow(kolam: Kolam) {
     at.current = 0
     startedAt.current = null
     finger.current = false
+    looking.current = null
     setIndex(0)
     setHolding(false)
     setSeconds(null)
     setAstray(false)
     setMissed(false)
-  }
-
-  const toBoard = (target: SVGElement, x: number, y: number): Pt | null => {
-    const ctm = target.ownerSVGElement?.getScreenCTM()
-    if (!ctm) return null
-    const p = new DOMPoint(x, y).matrixTransform(ctm.inverse())
-    return [p.x, p.y]
   }
 
   const follow = (p: Pt) => {
@@ -84,34 +83,42 @@ export function useFollow(kolam: Kolam) {
     }
   }
 
-  const onPointerDown = (event: PointerEvent<SVGElement>) => {
-    if (isDone(track, at.current)) return
-    const p = toBoard(event.currentTarget, event.clientX, event.clientY)
-    if (!p) return
+  /** Takes hold of the line if the finger is at the yellow dot. */
+  const pickUp = (p: Pt): boolean => {
     const start = track.points[liftToNext(track, at.current)]
-    if (Math.hypot(p[0] - start[0], p[1] - start[1]) > GRAB) return
+    if (Math.hypot(p[0] - start[0], p[1] - start[1]) > GRAB) return false
+    looking.current = null
+    finger.current = true
+    setHolding(true)
+    setMissed(false)
+    follow(p)
+    return true
+  }
+
+  const onPointerDown = (event: PointerEvent<SVGElement>) => {
+    if (!event.isPrimary || isDone(track, at.current)) return
+    const p = boardPoint(event.currentTarget, event.clientX, event.clientY)
+    if (!p) return
     try {
       // Keeps the stroke going if the finger slides off the board's edge.
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {
       // Not every pointer can be captured; following still works without it.
     }
-    finger.current = true
-    setHolding(true)
-    setMissed(false)
-    follow(p)
+    if (!pickUp(p)) looking.current = p
   }
 
   const onPointerMove = (event: PointerEvent<SVGElement>) => {
-    if (!finger.current) return
-    // A quick finger moves a long way between two frames. The browser keeps
-    // the places in between, and the line needs them to keep up.
-    const between = event.nativeEvent.getCoalescedEvents?.() ?? []
+    if (!event.isPrimary || (!finger.current && !looking.current)) return
     let p: Pt | null = null
-    for (const e of between.length ? between : [event.nativeEvent]) {
-      if (!finger.current) return
-      p = toBoard(event.currentTarget, e.clientX, e.clientY)
-      if (p) follow(p)
+    for (const e of pathOf(event.nativeEvent)) {
+      p = boardPoint(event.currentTarget, e.clientX, e.clientY)
+      if (!p) continue
+      if (finger.current) follow(p)
+      else if (looking.current && !pickUp(p)) {
+        const from = looking.current
+        if (Math.hypot(p[0] - from[0], p[1] - from[1]) > LOST) setMissed(true)
+      }
     }
     if (p && finger.current) {
       const here = track.points[at.current]
@@ -119,10 +126,17 @@ export function useFollow(kolam: Kolam) {
     }
   }
 
-  const onPointerUp = () => {
+  const letGo = () => {
     finger.current = false
+    looking.current = null
     setHolding(false)
     setAstray(false)
+  }
+
+  const onPointerUp = () => {
+    // A tap that never met the yellow dot: point at the dot.
+    if (looking.current) setMissed(true)
+    letGo()
   }
 
   return {
@@ -139,7 +153,7 @@ export function useFollow(kolam: Kolam) {
     holding,
     /** True while the finger is down but has left the line. */
     astray: holding && astray,
-    /** True for a moment after a tap that was not on the yellow dot. */
+    /** True for a moment after a touch that did not find the yellow dot. */
     missed,
     /** How long the whole kolam took, once it is done. */
     seconds,
@@ -148,10 +162,8 @@ export function useFollow(kolam: Kolam) {
     restart,
     forward: () => goTo(stepForward(track, at.current)),
     back: () => goTo(stepBack(track, at.current)),
-    /** For the patch around the yellow dot, where a stroke begins. */
-    grab: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
-    /** For the rest of the board. A swipe there scrolls the page as usual. */
-    miss: () => setMissed(true),
+    /** For the whole board. A stroke starts at the yellow dot, or when a finger slides onto it. */
+    touch: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: letGo },
   }
 }
 
