@@ -5,11 +5,10 @@ import { decodeKolam } from '../kolam/codec'
 import { loopCount } from '../kolam/engine'
 import { buildTrack } from '../kolam/follow'
 import { kolamShape } from '../kolam/geometry'
-import { dotCount, edgeEnds, emptyKolam, validEdges } from '../kolam/grid'
+import { dotCount, edgeMiddle, emptyKolam, validEdges } from '../kolam/grid'
 import type { Kolam } from '../kolam/grid'
-import { homography, project } from '../lib/homography'
+import { fitHomography, project } from '../lib/homography'
 import type { Pt } from '../lib/homography'
-import { defaultCorners, dotsOnPhoto, referenceDots } from '../lib/photoTrace'
 import { useLoop } from '../lib/useLoop'
 import { KolamSvg } from './KolamSvg'
 
@@ -71,18 +70,24 @@ export function DrawDemo() {
   }, [goal, taps, done])
   const lines = loopCount(now)
   const next = loop.t < 1 ? taps[done] : undefined
-  const at = next === undefined ? null : edgeEnds(goal.grid, next)
+  const at = next === undefined ? null : edgeMiddle(goal.grid, next)
   return (
     <Demo loop={loop} caption={lines === 1 ? t('draw.one') : t('draw.many', { n: lines })}>
       <KolamSvg kolam={now} tint={lines > 1} label={t('draw.canvasLabel', { n: dotCount(goal.grid) })}>
-        {at && <circle className="demo-tap" cx={(at.x1 + at.x2) / 2} cy={(at.y1 + at.y2) / 2} r={0.2} />}
+        {at && <circle className="demo-tap" cx={at[0]} cy={at[1]} r={0.2} />}
       </KolamSvg>
     </Demo>
   )
 }
 
-const FLOOR = { width: 120, height: 120 }
-/** Where the outer dots of the kolam are in the pretend photo: seen from the side, so it leans. */
+const FLOOR = 120
+/** Where the four tips of the kolam are in the pretend photo: seen from the side, so it leans. */
+const TIPS: Pt[] = [
+  [2, 0],
+  [4, 2],
+  [2, 4],
+  [0, 2],
+]
 const LEANING: Pt[] = [
   [62, 26],
   [98, 56],
@@ -90,38 +95,38 @@ const LEANING: Pt[] = [
   [18, 60],
 ]
 
-/** Four markers finding the outer dots of a photo, then the line being traced. */
+/** A photo of a kolam, then its dots come up fresh and the line is followed. */
 export function TraceDemo() {
   const { t } = useI18n()
   const loop = useLoop(9)
   const k = useMemo(() => kolam('d5-vb0'), [])
-  const floor = useMemo(() => {
-    const h = homography(referenceDots(k.grid), LEANING)!
-    return buildTrack(k, 8).points.map((p) => project(h, p))
-  }, [k])
-  const ease = (x: number) => x * x * (3 - 2 * x)
-  const placing = ease(Math.min(1, loop.t / 0.4))
-  const tracing = Math.min(1, Math.max(0, (loop.t - 0.5) / 0.45))
-  const start = useMemo(() => defaultCorners(k.grid, FLOOR.width, FLOOR.height), [k])
-  const corners = start.map((from, i): Pt => [
-    from[0] + (LEANING[i][0] - from[0]) * placing,
-    from[1] + (LEANING[i][1] - from[1]) * placing,
-  ])
+  const shape = useMemo(() => kolamShape(k), [k])
+  const photo = useMemo(() => {
+    const lean = fitHomography(TIPS, LEANING)!
+    return { line: buildTrack(k, 8).points.map((p) => project(lean, p)), dots: shape.dots.map((p) => project(lean, p)) }
+  }, [k, shape])
+  const between = (from: number, to: number) => Math.min(1, Math.max(0, (loop.t - from) / (to - from)))
+  const away = between(0.24, 0.32)
+  const drawn = between(0.38, 0.95)
   return (
-    <Demo loop={loop} caption={t(tracing > 0 ? 'help.trace.caption2' : 'help.trace.caption1')}>
-      <svg className="kolam demo-photo" viewBox={`0 0 ${FLOOR.width} ${FLOOR.height}`} role="img" aria-label={t('help.trace.title')}>
-        <rect className="demo-floor" width={FLOOR.width} height={FLOOR.height} />
-        <polyline className="demo-flour" points={points(floor)} />
-        {dotsOnPhoto(k.grid, corners).map(([x, y], i) => (
-          <circle key={i} className="demo-dot" cx={x} cy={y} r={1.3} />
+    <Demo loop={loop} caption={t(away > 0.5 ? 'help.trace.caption2' : 'help.trace.caption1')}>
+      <KolamSvg
+        kolam={k}
+        progress={drawn < 1 ? Math.max(0.001, drawn) : undefined}
+        label={t('help.trace.title')}
+        underlay={shape.paths.map((d, i) => (
+          <path key={i} className="learn-guide" d={d} />
         ))}
-        {tracing > 0 && (
-          <polyline className="demo-trace" points={points(floor.slice(0, Math.max(2, Math.round(floor.length * tracing))))} />
-        )}
-        {corners.map(([x, y], i) => (
-          <circle key={i} className="demo-marker" cx={x} cy={y} r={4.6} />
-        ))}
-      </svg>
+      />
+      {away < 1 && (
+        <svg className="demo-photo" viewBox={`0 0 ${FLOOR} ${FLOOR}`} aria-hidden="true" style={{ opacity: 1 - away }}>
+          <rect className="demo-floor" width={FLOOR} height={FLOOR} />
+          <polyline className="demo-flour" points={points(photo.line)} />
+          {photo.dots.map(([x, y], i) => (
+            <circle key={i} className="demo-grain" cx={x} cy={y} r={1.3} />
+          ))}
+        </svg>
+      )}
     </Demo>
   )
 }

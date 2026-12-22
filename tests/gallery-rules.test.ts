@@ -93,7 +93,7 @@ describe('gallery rules', () => {
   })
 
   it('refuses a code that is not a kolam code, and names that are blank or too long', async () => {
-    for (const bad of ['', 'hello', 'd5', 'd5-', 'x5-vb0', 'd5-vb0<script>', 'd5-vb.0', `d5-${'A'.repeat(81)}`]) {
+    for (const bad of ['', 'hello', 'd5', 'd5-', 'x5-vb0', 'd5-vb0<script>', 'd5-vb.0', `d5-${'A'.repeat(121)}`, 'h-AAAA', 'h123-AAAA']) {
       await expect(as('asha', ADD, [bad, 'Asha']), bad).rejects.toMatchObject({ code: '23514' })
     }
     for (const bad of ['', '   ', ' Asha', 'A'.repeat(41)]) {
@@ -107,8 +107,8 @@ describe('gallery rules', () => {
     ).rejects.toMatchObject({ code: '23514' })
   })
 
-  it('accepts square, diamond and rectangle codes', async () => {
-    for (const code of ['s7-_c_T_eeu__7f_d', 'd13-AAAAAAAA', 'r6x4-AAAAAAA']) {
+  it('accepts square, diamond, rectangle and six-sided codes, up to 120 characters', async () => {
+    for (const code of ['s7-_c_T_eeu__7f_d', 'd13-AAAAAAAA', 'r6x4-AAAAAAA', 'h7-ZA_AmhJekhnQhC5', `s15-${'A'.repeat(120)}`]) {
       const [row] = await as('bala', ADD, [code, 'Bala'])
       expect(row.owner_id).toBe('bala')
     }

@@ -22,10 +22,11 @@ Built for the AWS "Amplify Your Ideas" competition, category
 - **One-line check.** The best kolams are a single line with no beginning and no
   end. Vaasal counts the separate lines as you draw, colours each one, and can
   join them into one with the fewest changes it can find.
-- **Trace from a photo.** Photograph a kolam on a real doorstep, drag four
-  markers onto its outer dots, and the photo is straightened under the dot grid
-  so you can tap its crossings in. Four short steps say what to do and what you
-  will see. The photo never leaves the phone.
+- **Draw from a photo.** Choose a photo of a kolam and its dots come up fresh on
+  the board, with the line showing faintly. Put a finger on the yellow dot and
+  follow it. When the photo has only dots, or the line is too worn to read, you
+  draw on the dots with a free hand and the line tidies itself behind your
+  finger. The photo never leaves the phone.
 - **Watch it drawn.** Any kolam can be played back the way a hand would draw it,
   slowed down, paused, or scrubbed back and forth.
 - **Learn it.** Follow the line with your finger from the yellow dot. The line
@@ -50,11 +51,12 @@ reached the rest of the app carries on without it.
 ## How it works
 
 A kolam is stored as one bit for every gap between two neighbouring dots:
-crossing or curl. Everything else is worked out from those bits.
+crossing or curl. Where the line goes straight on between four dots and makes a
+flower, one more bit says so. Everything else is worked out from those bits.
 
 | File | What it does |
 |---|---|
-| `src/kolam/grid.ts` | The dot grid (square, or the traditional 1-3-5-3-1 diamond) and its gaps |
+| `src/kolam/grid.ts` | The dots (square, the 1-3-5-3-1 diamond, or six-sided as in 4-5-6-7-6-5-4) and the gaps between them |
 | `src/kolam/engine.ts` | Follows the line around the dots and finds every closed loop |
 | `src/kolam/geometry.ts` | Turns loops into smooth curves, in drawing order |
 | `src/kolam/symmetry.ts` | Which gaps change together under each symmetry |
@@ -63,14 +65,25 @@ crossing or curl. Everything else is worked out from those bits.
 | `src/kolam/daily.ts` | The kolam of the day |
 | `src/kolam/follow.ts` | Following the line with a finger: where you are, and how far a touch can pull you |
 | `src/kolam/stroke.ts` | Drawing with a finger: which gaps a tap or a slide passes over |
-| `src/lib/homography.ts` | The four-point transform that straightens a photo taken at an angle |
-| `src/lib/photoTrace.ts` | Lays the dot grid over a photo and redraws the photo flat underneath it |
+| `src/kolam/freehand.ts` | Drawing with a free hand: the kolam line that comes nearest to where the finger went |
+| `src/lib/findDots.ts` | Finds the dots of a kolam in a photo, and which layout they make |
+| `src/lib/readLine.ts` | Reads which way the line goes in each gap |
+| `src/lib/homography.ts` | Lays the board over a photo taken at an angle |
+| `src/lib/photo.ts` | Opens a photo in the browser and puts these three to work |
+
+Reading a photo uses no AI model and no server. Everything that stands out from
+the floor is cut into pieces, the small round ones that sit in even rows are the
+dots, and then each gap between two dots gets one question: is there open floor
+all the way through, or is there a line in the way? If the answers are not clear
+the app says so and gives you the dots to draw on.
 
 The tests check the engine against a known result for these curves: a block of
 `m` by `n` dots with every gap crossed falls into exactly `gcd(m, n)` loops.
-They also straighten a made-up photo of a kolam seen at an angle and check that
-every dot lands where the grid expects it, and that a finger following the line
-can draw a whole kolam but cannot hop across a crossing to a later part of it.
+They make up photos of kolams, slanted, badly lit and with worn flour, and check
+that the same kolam comes back, and that a picture with no kolam in it is not
+taken for one. They also draw with a shaky finger, and check that a finger
+following the line can draw a whole kolam but cannot hop across a crossing to a
+later part of it.
 
 Reading kolams as rules is not new. Gift Siromoney and colleagues at Madras
 Christian College described them with formal grammars in the 1970s, and Marcia

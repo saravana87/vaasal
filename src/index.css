@@ -687,8 +687,11 @@ a {
   stroke: var(--turmeric);
   stroke-width: 0.035;
 }
-.demo:has(.demo-photo) .ground {
-  padding: 0;
+.demo-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .demo-floor {
   fill: #7d6f63;
@@ -699,19 +702,8 @@ a {
   stroke-width: 1.7;
   stroke-linejoin: round;
 }
-.demo-trace {
-  fill: none;
-  stroke: var(--turmeric);
-  stroke-width: 1.1;
-  stroke-linejoin: round;
-}
-.demo-dot {
-  fill: var(--turmeric);
-}
-.demo-marker {
-  fill: rgba(23, 17, 13, 0.35);
-  stroke: #fff;
-  stroke-width: 1;
+.demo-grain {
+  fill: var(--lime);
 }
 .demo-link {
   border: var(--rule) solid var(--ink);
@@ -827,8 +819,8 @@ a {
   font-size: clamp(1.6rem, 3.2vw, 2.2rem);
 }
 
-/* The Draw page: its options and the photo steps come before the board on a
-   phone, and sit beside it on a wide screen. */
+/* The Draw page: its options, or the photo, come before the board on a phone,
+   and sit beside it on a wide screen. */
 .draw {
   grid-template-areas:
     'stage top'
@@ -847,8 +839,7 @@ a {
   gap: 14px;
   align-content: start;
 }
-.options,
-.guide-options {
+.options {
   display: grid;
   gap: 14px;
 }
@@ -923,149 +914,95 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* Tracing from a photo */
+/* Drawing from a photo: the photo beside the words, and fresh dots below */
 
-.photo-stage {
-  background: var(--ink);
-}
-.aligner {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 78vh;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.aligner-outline {
-  fill: rgba(242, 176, 30, 0.1);
-  stroke: var(--turmeric);
-  stroke-dasharray: 2 1.2;
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1.5px;
-  pointer-events: none;
-}
-.aligner-outline.is-bad {
-  fill: rgba(179, 64, 42, 0.2);
-  stroke: #ff8a70;
-}
-.aligner-dot {
-  fill: var(--turmeric);
-  stroke: var(--ink);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-}
-.aligner-marker {
-  cursor: grab;
-  outline: none;
-}
-.aligner-marker:active {
-  cursor: grabbing;
-}
-.aligner-hit {
-  fill: transparent;
-}
-.aligner-ring {
-  fill: rgba(23, 17, 13, 0.25);
-  stroke: #fff;
-}
-.aligner-cross {
-  fill: none;
-  stroke: #fff;
-}
-.aligner-marker:focus-visible .aligner-ring,
-.aligner-marker:hover .aligner-ring {
-  stroke: var(--turmeric);
-}
-
-/* One step of tracing a photo: what to do, what you will see, and the way on */
-
-.guide {
+.photo-pick {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px 14px;
-  border: var(--rule) solid var(--ink);
+  gap: 6px;
+}
+.photo-top {
   outline: none;
   scroll-margin-top: 8px;
 }
-.guide-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.guide-count {
-  flex: none;
-  font-weight: 800;
-  color: var(--kaavi);
-}
-.guide-marks {
-  display: flex;
-  gap: 4px;
-}
-.guide-marks i {
-  flex: 1;
-  height: 6px;
-  background: var(--lime-dim);
-}
-.guide-marks i.is-reached {
-  background: var(--kaavi);
-}
-.guide-title {
+.photo-top h2 {
   font-size: 1.5rem;
   line-height: 1.15;
 }
-:lang(ta) .guide-title {
+:lang(ta) .photo-top h2 {
   font-size: 1.25rem;
 }
-.guide-expect {
-  padding-left: 10px;
-  border-left: 4px solid var(--turmeric);
+.photo-words {
+  display: grid;
+  gap: 4px;
+  align-content: start;
 }
-.guide .button-row {
-  margin-top: 4px;
+.photo-dots {
+  display: grid;
+  gap: 8px;
 }
-.options .field,
-.guide-options .field,
-.guide-range {
+.photo-dots .field,
+.options .field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
 }
-.guide-options {
-  gap: 8px;
-}
-.options .stepper output,
-.guide-options .stepper output {
+.photo-dots .stepper output,
+.options .stepper output {
   min-width: 5em;
 }
-.guide-done {
-  scroll-margin-top: 8px;
+.photo-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
 }
-.guide-done .btn {
-  padding: 8px 14px;
+.photo-more .link-button {
+  width: fit-content;
+  padding: 8px 0;
 }
-.guide-range .scrub {
-  flex: 1 1 120px;
+.peek {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  border: var(--rule) solid var(--ink);
+  cursor: zoom-in;
+}
+.peek img {
+  display: block;
   width: auto;
+  max-width: 100%;
+  max-height: 40vh;
+}
+.peek:focus-visible {
+  outline: 3px solid var(--kaavi);
+  outline-offset: 2px;
+}
+.peek-large {
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 10px;
+  background: var(--ink);
+  border: 0;
+  cursor: zoom-out;
+}
+.peek-large[open] {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.peek-large::backdrop {
+  background: rgba(23, 17, 13, 0.86);
+}
+.peek-large img {
+  display: block;
+  max-width: min(92vw, 900px);
+  max-height: 80vh;
 }
 
-.ground.is-tracing {
-  background: var(--ink);
-}
-/* Thin and yellow, so the flour line in the photo shows around it. */
-.is-tracing .kolam-lines {
-  stroke-width: 0.05;
-  opacity: 0.95;
-}
-.is-tracing .kolam-lines path {
-  stroke: var(--turmeric);
-}
-.is-tracing .kolam-dots {
-  fill: var(--turmeric);
-}
 .file-button {
   position: relative;
   overflow: hidden;
@@ -1076,6 +1013,14 @@ a {
   opacity: 0;
   cursor: pointer;
   font-size: 0;
+}
+.file-button.is-busy {
+  animation: busy 1s ease-in-out infinite;
+}
+@keyframes busy {
+  50% {
+    opacity: 0.55;
+  }
 }
 .file-button:focus-within {
   outline: 3px solid var(--ink);
@@ -1364,33 +1309,71 @@ html.wait #root {
     padding: 12px 14px 14px;
     border: var(--rule) solid var(--ink);
   }
-  /* The words, the photo and the way on should fit one screen. */
-  .guide {
-    gap: 7px;
-    padding: 10px 12px 12px;
+  /* The Tamil words are longer. Three side by side must fit a narrow phone, or go to a second row. */
+  .segmented {
+    flex-wrap: wrap;
+  }
+  .segmented button {
+    padding: 8px 10px;
+  }
+  :lang(ta) .segmented button {
+    padding: 8px 7px;
+    font-size: 0.93rem;
+  }
+  /* The photo, the words, the dots and the buttons should fit one screen. */
+  .photo-draw {
+    gap: 10px;
+    padding-top: 8px;
+  }
+  .photo-top {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px 12px;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+  :lang(ta) .photo-top {
+    font-size: 0.93rem;
+  }
+  /* The hand is free and the photo is what it goes by: show more of it. */
+  .photo-top.is-free {
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  }
+  .photo-top h2,
+  :lang(ta) .photo-top h2 {
+    font-size: 1.3rem;
+  }
+  .photo-top .peek {
+    align-self: start;
+  }
+  .photo-dots,
+  .photo-ways {
+    grid-column: 1 / -1;
+  }
+  .photo-ways {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .photo-ways button {
+    padding: 8px 6px;
+  }
+  :lang(ta) .photo-ways button,
+  :lang(ta) .photo-draw .btn {
+    font-size: 0.93rem;
+  }
+  .photo-draw .studio-stage {
+    max-width: min(100%, 54svh);
+  }
+  .photo-draw .hint {
+    padding-top: 8px;
     font-size: 0.96rem;
     line-height: 1.35;
   }
-  .guide-title {
-    font-size: 1.3rem;
+  .photo-draw .studio-panel {
+    gap: 12px;
   }
-  :lang(ta) .guide-title {
-    font-size: 1.1rem;
-  }
-  .guide .btn {
+  .photo-draw .btn {
     padding: 8px 14px;
-  }
-  .draw .aligner {
-    max-height: 50svh;
-  }
-  .draw .is-counting .aligner {
-    max-height: 40svh;
-  }
-  .is-guided .studio-stage {
-    max-width: min(100%, 48svh);
-  }
-  .is-guided .studio-stage:has(.photo-stage) {
-    max-width: 100%;
   }
   .steps {
     grid-template-columns: 1fr;
@@ -1445,6 +1428,9 @@ html.wait #root {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .file-button.is-busy {
+    animation: none;
+  }
   .learn-pulse {
     animation: none;
     opacity: 0.85;

@@ -1,11 +1,14 @@
 // A kolam as a short piece of text, so it can live in a link.
 //
 // Format: <shape><size>-<bits>
-//   shape  s = square, d = diamond (1-3-5-3-1), r = rectangle (r6x4)
-//   bits   one bit per gap between dots, base64url, no dots or slashes
+//   shape  s = square, d = diamond (1-3-5-3-1), h = six-sided (3-4-5-4-3),
+//          r = rectangle (r6x4)
+//   bits   one bit per gap between dots, base64url, no dots or slashes. A
+//          kolam with flowers in it goes on with one bit per space between
+//          four dots.
 // Example: d5-pUqU
 
-import { MAX_SIZE, edgeSlots, edgeValid, emptyKolam, makeGrid, validEdges } from './grid'
+import { MAX_SIZE, edgeSlots, edgeValid, emptyKolam, isFlower, makeGrid, spaceSlots, validEdges, validSpaces } from './grid'
 import type { Grid, Kolam } from './grid'
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
@@ -13,31 +16,47 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 function shapeToken(g: Grid): string {
   if (g.kind === 'square') return `s${g.w}`
   if (g.kind === 'diamond') return `d${g.w}`
+  if (g.kind === 'hex') return `h${g.w}`
   return `r${g.w}x${g.h}`
 }
 
-export function encodeKolam(k: Kolam): string {
-  const edges = validEdges(k.grid)
+/** Six bits a letter. */
+function pack(bits: boolean[]): string {
   let out = ''
-  for (let i = 0; i < edges.length; i += 6) {
+  for (let i = 0; i < bits.length; i += 6) {
     let v = 0
-    for (let b = 0; b < 6; b++) {
-      const e = edges[i + b]
-      if (e !== undefined && k.cross[e]) v |= 1 << (5 - b)
-    }
+    for (let b = 0; b < 6; b++) if (bits[i + b]) v |= 1 << (5 - b)
     out += ALPHABET[v]
   }
-  return `${shapeToken(k.grid)}-${out}`
+  return out
+}
+
+/** Back to bits, or null for a letter that is not ours or a stray bit past the end. */
+function unpack(text: string, count: number): boolean[] | null {
+  const bits: boolean[] = []
+  for (const letter of text) {
+    const v = ALPHABET.indexOf(letter)
+    if (v < 0) return null
+    for (let b = 0; b < 6; b++) bits.push((v & (1 << (5 - b))) !== 0)
+  }
+  return bits.includes(true, count) ? null : bits.slice(0, count)
+}
+
+export function encodeKolam(k: Kolam): string {
+  const { grid } = k
+  const flowers = validSpaces(grid).map((s) => isFlower(k, s % (grid.w - 1), Math.floor(s / (grid.w - 1))))
+  return `${shapeToken(grid)}-${pack(validEdges(grid).map((e) => k.cross[e] === 1))}${flowers.includes(true) ? pack(flowers) : ''}`
 }
 
 function parseGrid(token: string): Grid | null {
-  const m = /^([sdr])(\d{1,2})(?:x(\d{1,2}))?$/.exec(token)
+  const m = /^([sdhr])(\d{1,2})(?:x(\d{1,2}))?$/.exec(token)
   if (!m) return null
   const w = Number(m[2])
   const h = m[3] ? Number(m[3]) : w
   if (w < 1 || h < 1 || w > MAX_SIZE || h > MAX_SIZE) return null
   if (m[1] === 's' && !m[3]) return makeGrid('square', w)
   if (m[1] === 'd' && !m[3] && w % 2 === 1) return makeGrid('diamond', w)
+  if (m[1] === 'h' && !m[3] && w % 2 === 1 && w > 1) return makeGrid('hex', w)
   if (m[1] === 'r' && m[3]) return makeGrid('rect', w, h)
   return null
 }
@@ -50,18 +69,22 @@ export function decodeKolam(code: string): Kolam | null {
   if (!grid) return null
   const body = code.slice(dash + 1)
   const edges = validEdges(grid)
-  if (body.length !== Math.ceil(edges.length / 6)) return null
+  const spaces = validSpaces(grid)
+  const long = Math.ceil(edges.length / 6)
+  const withFlowers = spaces.length > 0 && body.length === long + Math.ceil(spaces.length / 6)
+  if (body.length !== long && !withFlowers) return null
+  const crossings = unpack(body.slice(0, long), edges.length)
+  if (!crossings) return null
   const k = emptyKolam(grid)
-  for (let i = 0; i < body.length; i++) {
-    const v = ALPHABET.indexOf(body[i])
-    if (v < 0) return null
-    for (let b = 0; b < 6; b++) {
-      const e = edges[i * 6 + b]
-      if (v & (1 << (5 - b))) {
-        if (e === undefined) return null // stray bits past the last gap
-        k.cross[e] = 1
-      }
-    }
+  edges.forEach((e, i) => (k.cross[e] = crossings[i] ? 1 : 0))
+  if (withFlowers) {
+    const flowers = unpack(body.slice(long), spaces.length)
+    if (!flowers) return null
+    const flower = new Uint8Array(spaceSlots(grid))
+    spaces.forEach((s, i) => (flower[s] = flowers[i] ? 1 : 0))
+    k.flower = flower
+    // One kolam, one code: a flower with a crossing beside it is no flower.
+    if (encodeKolam(k) !== code) return null
   }
   return k
 }

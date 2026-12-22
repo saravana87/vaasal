@@ -1,13 +1,13 @@
 // Turning traced loops into smooth curves.
 //
 // Dots are one unit apart. A crossing passes straight through the midpoint
-// between two dots on the diagonal; a turn rounds the dot at a slightly
-// smaller radius so that two neighbouring turns do not touch. Each arc is one
-// cubic Bezier whose end tangents match its neighbours, so a whole loop is a
-// single smooth closed curve.
+// between two dots; a turn rounds the dot at a slightly smaller radius so that
+// two neighbouring turns do not touch. Each arc is one cubic Bezier whose end
+// tangents match its neighbours, so a whole loop is a single smooth closed
+// curve.
 
-import { DIRS, hasDot, isCross } from './grid'
-import type { Kolam } from './grid'
+import { boardSize, hasDot, isCross, isFlower, place, spaceAt, steps } from './grid'
+import type { Grid, Kolam, Pt } from './grid'
 import { traceLoops } from './engine'
 import type { Step } from './engine'
 
@@ -16,42 +16,52 @@ export const TURN_RADIUS = 0.39
 /** Space left around the outermost dots. */
 export const MARGIN = 0.85
 
-type Pt = [number, number]
 export type Bezier = [Pt, Pt, Pt, Pt]
 
-const DIAG = Math.SQRT1_2
+/** The direction of each neighbour on the board, one unit long. */
+export function sideDirections(g: Grid): Pt[] {
+  const [ox, oy] = place(g, 0, 0)
+  return steps(g).map(([dx, dy]) => {
+    const [x, y] = place(g, dx, dy)
+    return [x - ox, y - oy]
+  })
+}
+
+const FOUR = { turn: 0.5523 * TURN_RADIUS, straight: Math.SQRT1_2 / 3, cross: 0.3, curl: 0.15 }
+/** The same for six sides, where an arc is a sixth of a circle. */
+const SIX = { turn: 0.3573 * TURN_RADIUS, straight: 0.5 / 3, cross: 0.215, curl: 0.108 }
 
 /** The arc at one corner of a dot, clockwise (from side c to side c+1). */
 export function arcBezier(k: Kolam, x: number, y: number, corner: number): Bezier {
+  const { grid } = k
+  const directions = sideDirections(grid)
   const s1 = corner
-  const s2 = (corner + 1) % 4
+  const s2 = (corner + 1) % grid.sides
+  const d1 = directions[s1]
+  const d2 = directions[s2]
+  const [px, py] = place(grid, x, y)
+
+  if (k.flower && isFlower(k, ...spaceAt(x, y, corner))) {
+    // A flower: straight on to the same side of the next dot.
+    const ax = px + d1[0] * TURN_RADIUS
+    const ay = py + d1[1] * TURN_RADIUS
+    const on = (t: number): Pt => [ax + d2[0] * t, ay + d2[1] * t]
+    return [on(0), on(1 / 3), on(2 / 3), on(1)]
+  }
+
   const c1 = isCross(k, x, y, s1)
   const c2 = isCross(k, x, y, s2)
-  const d1 = DIRS[s1]
-  const d2 = DIRS[s2]
-  const d3 = DIRS[(s2 + 1) % 4]
+  const p0: Pt = [px + d1[0] * (c1 ? 0.5 : TURN_RADIUS), py + d1[1] * (c1 ? 0.5 : TURN_RADIUS)]
+  const p3: Pt = [px + d2[0] * (c2 ? 0.5 : TURN_RADIUS), py + d2[1] * (c2 ? 0.5 : TURN_RADIUS)]
 
-  const p0: Pt = [x + d1[0] * (c1 ? 0.5 : TURN_RADIUS), y + d1[1] * (c1 ? 0.5 : TURN_RADIUS)]
-  const p3: Pt = [x + d2[0] * (c2 ? 0.5 : TURN_RADIUS), y + d2[1] * (c2 ? 0.5 : TURN_RADIUS)]
-
-  // Tangents: on the diagonal through a crossing, along the circle at a turn.
-  const diag: Pt = [(d2[0] - d1[0]) * DIAG, (d2[1] - d1[1]) * DIAG]
-  const t0: Pt = c1 ? diag : [d2[0], d2[1]]
-  const t3: Pt = c2 ? diag : [d3[0], d3[1]]
-
-  let k0: number
-  let k3: number
-  if (c1 && c2) {
-    k0 = k3 = DIAG / 3 // a straight diagonal
-  } else if (!c1 && !c2) {
-    k0 = k3 = TURN_RADIUS * 0.5523 // a quarter circle
-  } else if (c1) {
-    k0 = 0.3
-    k3 = 0.15
-  } else {
-    k0 = 0.15
-    k3 = 0.3
-  }
+  // Tangents: straight for the next crossing, or along the circle at a turn.
+  const long = Math.hypot(d2[0] - d1[0], d2[1] - d1[1])
+  const ahead: Pt = [(d2[0] - d1[0]) / long, (d2[1] - d1[1]) / long]
+  const t0: Pt = c1 ? ahead : [-d1[1], d1[0]]
+  const t3: Pt = c2 ? ahead : [-d2[1], d2[0]]
+  const pull = grid.sides === 6 ? SIX : FOUR
+  const k0 = c1 === c2 ? (c1 ? pull.straight : pull.turn) : c1 ? pull.cross : pull.curl
+  const k3 = c1 === c2 ? k0 : c1 ? pull.curl : pull.cross
 
   return [
     p0,
@@ -80,7 +90,7 @@ export function loopPath(k: Kolam, loop: Step[]): string {
  * left to right. The first arc of each loop is its topmost, leftmost one.
  */
 export function orderedLoops(k: Kolam): Step[][] {
-  const key = (s: Step) => s.y * 1000 + s.x * 4 + s.corner
+  const key = (s: Step) => s.y * 1000 + s.x * k.grid.sides + s.corner
   const loops = traceLoops(k).map((loop) => {
     let best = 0
     for (let i = 1; i < loop.length; i++) if (key(loop[i]) < key(loop[best])) best = i
@@ -111,9 +121,10 @@ export interface KolamShape {
 export function kolamShape(k: Kolam): KolamShape {
   const { w, h } = k.grid
   const dots: Pt[] = []
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (hasDot(k.grid, x, y)) dots.push([x, y])
-  const width = w - 1 + MARGIN * 2
-  const height = h - 1 + MARGIN * 2
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (hasDot(k.grid, x, y)) dots.push(place(k.grid, x, y))
+  const [across, down] = boardSize(k.grid)
+  const width = across + MARGIN * 2
+  const height = down + MARGIN * 2
   return {
     viewBox: `${-MARGIN} ${-MARGIN} ${f(width)} ${f(height)}`,
     width,

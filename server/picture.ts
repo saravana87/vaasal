@@ -8,7 +8,7 @@
 import { crc32, deflateSync } from 'node:zlib'
 import { loopCount } from '../src/kolam/engine'
 import { buildTrack } from '../src/kolam/follow'
-import { dotCount, hasDot } from '../src/kolam/grid'
+import { boardSize, dotCount, hasDot, place } from '../src/kolam/grid'
 import type { Kolam } from '../src/kolam/grid'
 
 /** The size WhatsApp, Facebook and X all show at full width. */
@@ -74,9 +74,10 @@ export function kolamPixels(k: Kolam): Uint8Array {
   const roomX = WIDTH - GAP * 2
   const roomY = HEIGHT - TOP - 4 - BAND - GAP * 2
   // The line reaches a little less than half a step outside the outer dots.
-  const scale = Math.min(roomX / w, roomY / h, 150)
-  const originX = WIDTH / 2 - ((w - 1) / 2) * scale
-  const originY = TOP + 4 + GAP + roomY / 2 - ((h - 1) / 2) * scale
+  const [across, down] = boardSize(k.grid)
+  const scale = Math.min(roomX / (across + 1), roomY / (down + 1), 150)
+  const originX = WIDTH / 2 - (across / 2) * scale
+  const originY = TOP + 4 + GAP + roomY / 2 - (down / 2) * scale
 
   // How much of each pixel the flour covers. The greatest cover wins, so
   // where the line crosses itself the edge stays as clean as elsewhere.
@@ -114,8 +115,9 @@ export function kolamPixels(k: Kolam): Uint8Array {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (!hasDot(k.grid, x, y)) continue
-      const cx = originX + x * scale
-      const cy = originY + y * scale
+      const [bx, by] = place(k.grid, x, y)
+      const cx = originX + bx * scale
+      const cy = originY + by * scale
       stroke(cx, cy, cx, cy, dotRadius)
     }
   }

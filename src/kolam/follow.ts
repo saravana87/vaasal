@@ -7,9 +7,9 @@
 // line that comes much later.
 
 import { loopCurves } from './geometry'
-import type { Kolam } from './grid'
+import type { Kolam, Pt } from './grid'
 
-export type Pt = [number, number]
+export type { Pt }
 
 export interface Track {
   /** Points along the line, in drawing order, one loop after another. */

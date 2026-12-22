@@ -111,8 +111,7 @@ export function HelpPage() {
           t('help.trace.1'),
           t('help.trace.2', { button: t('photo.pick') }),
           t('help.trace.3'),
-          t('help.trace.4', { button: t('photo.confirm') }),
-          t('help.trace.5', { button: t('guide.finish') }),
+          t('help.trace.4'),
           t('help.trace.none', { button: t('photo.sample') }),
         ]}
         demo={<TraceDemo />}
@@ -176,7 +175,7 @@ export function HelpPage() {
           {TROUBLE.map((q) => (
             <div key={q}>
               <dt>{t(`help.trouble.${q}` as Key)}</dt>
-              <dd>{t(`help.trouble.${q}.text` as Key, { button: t('help.show') })}</dd>
+              <dd>{t(`help.trouble.${q}.text` as Key, { button: t(q === 'match' ? 'photo.dots' : 'help.show') })}</dd>
             </div>
           ))}
         </dl>

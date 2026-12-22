@@ -43,7 +43,7 @@ describe('pages built ahead of time', () => {
 
   it('the draw page puts its options before the board, and its boards hold the finger', () => {
     const html = render('/draw/d5-vb0')
-    expect(html.indexOf('Trace a kolam from a photo')).toBeGreaterThan(0)
+    expect(html.indexOf('Draw a kolam from a photo')).toBeGreaterThan(0)
     expect(html.indexOf('id="draw-options"')).toBeLessThan(html.indexOf('class="gaps"'))
     // Without this a finger drawing on an Android phone scrolls the page instead.
     expect(html).toContain('ground holds-finger')

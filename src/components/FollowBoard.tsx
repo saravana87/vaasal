@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { GRAB } from '../kolam/follow'
 import type { Track } from '../kolam/follow'
+import { boardSize } from '../kolam/grid'
 import type { Kolam } from '../kolam/grid'
 import type { Follow, Help } from '../lib/useFollow'
 import { KolamSvg } from './KolamSvg'
@@ -37,7 +38,7 @@ export function FollowBoard({ kolam, follow, help, showWay = false, label, doneL
 
   const at = track.points[head]
   const ahead = Math.min(track.loops[current].last, head + track.perArc * 2 + 4)
-  const box = { x: -1, y: -1, width: kolam.grid.w + 1, height: kolam.grid.h + 1 }
+  const [across, down] = boardSize(kolam.grid)
 
   return (
     <KolamSvg kolam={kolam} className="dots-only follow" label={label}>
@@ -55,7 +56,7 @@ export function FollowBoard({ kolam, follow, help, showWay = false, label, doneL
       )}
       <circle className="learn-head" cx={at[0]} cy={at[1]} r={holding ? 0.075 : 0.11} />
       <g {...follow.touch}>
-        <rect className="learn-pad" {...box} />
+        <rect className="learn-pad" x={-1} y={-1} width={across + 2} height={down + 2} />
         {/* A touch here always draws. Whether the rest of the board scrolls the page is up to the page. */}
         <circle className="learn-grab" cx={at[0]} cy={at[1]} r={GRAB} />
       </g>

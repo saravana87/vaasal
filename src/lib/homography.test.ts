@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { homography, isProperQuad, project, warpPixels } from './homography'
+import { compose, fitHomography, project, warpPixels } from './homography'
 import type { Pt } from './homography'
 
 const square: Pt[] = [
@@ -21,28 +21,28 @@ const close = (a: Pt, b: Pt, digits = 6) => {
   expect(a[1]).toBeCloseTo(b[1], digits)
 }
 
-describe('homography', () => {
-  it('takes each of the four points exactly to its partner', () => {
-    const h = homography(square, leaning)!
-    expect(h).not.toBeNull()
+describe('laying the board over a photo', () => {
+  it('takes each of four points exactly to its partner', () => {
+    const h = fitHomography(square, leaning)!
     square.forEach((p, i) => close(project(h, p), leaning[i]))
   })
 
   it('is the identity when nothing moves', () => {
-    const h = homography(square, square)!
+    const h = fitHomography(square, square)!
     close(project(h, [1.5, 2.25]), [1.5, 2.25])
-    close(project(h, [3, 0.5]), [3, 0.5])
   })
 
   it('handles a plain shift and stretch', () => {
-    const to: Pt[] = square.map(([x, y]) => [10 + x * 3, 20 + y * 2])
-    const h = homography(square, to)!
+    const h = fitHomography(
+      square,
+      square.map(([x, y]) => [10 + x * 3, 20 + y * 2]),
+    )!
     close(project(h, [2, 2]), [16, 24])
   })
 
   it('keeps straight lines straight under a lean', () => {
     // Dots along one row of the grid must stay on one line in the photo.
-    const h = homography(square, leaning)!
+    const h = fitHomography(square, leaning)!
     const row = [0, 1, 2, 3, 4].map((x) => project(h, [x, 2]))
     const [a, , , , e] = row
     for (const p of row) {
@@ -55,36 +55,41 @@ describe('homography', () => {
     expect(bottom[1][0] - bottom[0][0]).toBeGreaterThan(top[1][0] - top[0][0])
   })
 
-  it('undoes itself: there and back again', () => {
-    const there = homography(square, leaning)!
-    const back = homography(leaning, square)!
-    close(project(back, project(there, [1, 3])), [1, 3])
+  it('shares out small errors when there are many dots, as hands never put them quite in line', () => {
+    const lean = fitHomography(square, leaning)!
+    const board: Pt[] = []
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) board.push([x, y])
+    // Each dot is off by up to four pixels, a different way each time.
+    const seen = board.map((p, i): Pt => {
+      const [x, y] = project(lean, p)
+      return [x + 4 * Math.sin(i * 2.4), y + 4 * Math.cos(i * 1.7)]
+    })
+    const h = fitHomography(board, seen)!
+    for (const p of board) {
+      const [x, y] = project(lean, p)
+      const [u, v] = project(h, p)
+      expect(Math.hypot(x - u, y - v)).toBeLessThan(6)
+    }
   })
 
   it('refuses points that do not pin a shape down', () => {
-    expect(
-      homography(square, [
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [3, 3],
-      ]),
-    ).toBeNull()
-    expect(homography(square.slice(0, 3), leaning.slice(0, 3))).toBeNull()
-  })
-})
-
-describe('marker order', () => {
-  it('accepts markers that go once around', () => {
-    expect(isProperQuad(square)).toBe(true)
-    expect(isProperQuad(leaning)).toBe(true)
-    expect(isProperQuad([...square].reverse())).toBe(true)
+    const line: Pt[] = [
+      [0, 0],
+      [1, 1],
+      [2, 2],
+      [3, 3],
+    ]
+    expect(fitHomography(line, square)).toBeNull()
+    expect(fitHomography(square.slice(0, 3), leaning.slice(0, 3))).toBeNull()
   })
 
-  it('rejects crossed, dented and flat shapes', () => {
-    expect(isProperQuad([square[0], square[2], square[1], square[3]])).toBe(false) // crossed
-    expect(isProperQuad([[0, 0], [4, 0], [1, 1], [0, 4]])).toBe(false) // dented
-    expect(isProperQuad([[0, 0], [2, 0], [4, 0], [0, 4]])).toBe(false) // three on a line
+  it('joins two moves into one, the second one first', () => {
+    const lean = fitHomography(square, leaning)!
+    const half = [0.5, 0, 3, 0, 0.5, 7, 0, 0, 1]
+    const [x, y] = project(lean, [1, 3])
+    close(project(compose(half, lean), [1, 3]), [x / 2 + 3, y / 2 + 7])
+    // There and back again.
+    close(project(compose(fitHomography(leaning, square)!, lean), [1, 3]), [1, 3])
   })
 })
 
@@ -95,14 +100,13 @@ describe('redrawing a picture', () => {
     for (let x = 0; x < 4; x++) source.data.set([x * 10, y * 10, 0, 255], (y * 4 + x) * 4)
 
   it('copies the picture when nothing moves', () => {
-    const out = warpPixels(source, homography(square, square)!, 4, 4)
+    const out = warpPixels(source, [1, 0, 0, 0, 1, 0, 0, 0, 1], 4, 4)
     expect([...out.data]).toEqual([...source.data])
   })
 
   it('blends between pixels and fills what falls outside', () => {
     // Each new pixel looks half a pixel to the right and half a pixel down.
-    const shift = homography(square, square.map(([x, y]) => [x + 0.5, y + 0.5] as Pt))!
-    const out = warpPixels(source, shift, 4, 4, [9, 9, 9])
+    const out = warpPixels(source, [1, 0, 0.5, 0, 1, 0.5, 0, 0, 1], 4, 4, [9, 9, 9])
     expect([...out.data.slice(0, 4)]).toEqual([5, 5, 0, 255]) // halfway between columns 0 and 1
     const last = (3 * 4 + 3) * 4
     expect([...out.data.slice(last, last + 4)]).toEqual([9, 9, 9, 255]) // past the edge
